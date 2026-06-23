@@ -1,0 +1,207 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Masse et Centrage</title>
+  <!-- Favicon SVG Airplane -->
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='%231e3a8a'><path d='M21,16V14L13,9V3.5A1.5,1.5 0 0,0 11.5,2A1.5,1.5 0 0,0 10,3.5V9L2,14V16L10,13.5V19L8,20.5V22L11.5,21L15,22V20.5L13,19V13.5L21,16Z'/></svg>">
+  <!-- Google Fonts for professional typography -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <!-- Apache ECharts from CDN -->
+  <script src="https://cdn.jsdelivr.net/npm/echarts@5.4.3/dist/echarts.min.js"></script>
+  <script src="aircraftData.js"></script>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+  <header>
+    <div class="header-title-container">
+      <!-- Inline SVG Airplane Icon -->
+      <svg class="header-logo" viewBox="0 0 24 24">
+        <path d="M21,16V14L13,9V3.5A1.5,1.5 0 0,0 11.5,2A1.5,1.5 0 0,0 10,3.5V9L2,14V16L10,13.5V19L8,20.5V22L11.5,21L15,22V20.5L13,19V13.5L21,16Z"/>
+      </svg>
+      <div class="header-title">
+        <h1>Masse et Centrage</h1>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <!-- Left Column: Form Controls -->
+    <div class="card">
+      <div class="card-header">
+        <span>Configuration du vol</span>
+        <button onclick="resetDefaults()" style="padding: 0.25rem 0.5rem; font-size: 0.75rem;">Réinitialiser</button>
+      </div>
+      <div class="card-body">
+        <!-- Aircraft Selection -->
+        <div class="form-group">
+          <label for="aircraft-select">Sélection de l'appareil</label>
+          <select id="aircraft-select" onchange="onAircraftChange()">
+            <!-- Loaded dynamically in JS -->
+          </select>
+        </div>
+
+        <!-- Form fields -->
+        <div class="form-group">
+          <label for="pilot-front">Pilote et passager avant (kg)</label>
+          <div class="slider-container">
+            <input type="range" id="pilot-front-slider" min="0" max="250" step="1" oninput="syncInput('pilot-front')">
+            <input type="number" id="pilot-front" class="range-val-input" min="0" max="250" oninput="syncSlider('pilot-front')">
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label for="pax-rear">Passagers arrière (kg)</label>
+          <div class="slider-container">
+            <input type="range" id="pax-rear-slider" min="0" max="250" step="1" oninput="syncInput('pax-rear')">
+            <input type="number" id="pax-rear" class="range-val-input" min="0" max="250" oninput="syncSlider('pax-rear')">
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label for="fuel-liters">
+            Quantité de carburant (Litres)
+            <div class="label-hint" id="fuel-hint">Limite max : 162 L</div>
+          </label>
+          <div class="slider-container">
+            <input type="range" id="fuel-liters-slider" min="0" max="162" step="0.5" oninput="syncInput('fuel-liters')">
+            <input type="number" id="fuel-liters" class="range-val-input" min="0" max="182" step="0.1" oninput="syncSlider('fuel-liters')">
+          </div>
+          <div class="label-hint" id="fuel-mass-equiv" style="text-align: right; font-weight: 500; color: var(--secondary);">
+            Masse équivalente : 0.0 kg
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label for="baggage">
+            Masse des bagages (kg)
+            <div class="label-hint" id="baggage-hint">Limite max : 23 kg</div>
+          </label>
+          <div class="slider-container">
+            <input type="range" id="baggage-slider" min="0" max="23" step="0.5" oninput="syncInput('baggage')">
+            <input type="number" id="baggage" class="range-val-input" min="0" max="91" step="0.1" oninput="syncSlider('baggage')">
+          </div>
+        </div>
+
+        <!-- Presets / Quick actions -->
+        <div style="margin-top: 1.5rem; border-top: 1px solid var(--border); padding-top: 1rem;">
+          <label style="font-size: 0.8rem; text-transform: uppercase; letter-spacing: 0.05em; color: var(--text-muted);">Configurations types</label>
+          <div class="preset-container">
+            <button onclick="applyPreset(160, 0, 100, 5)">Pilote + Copilote</button>
+            <button onclick="applyPreset(160, 140, 162, 20)">4 Personnes + Plein</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Right Column: Results & Graph -->
+    <div class="right-col">
+      <!-- Status Box -->
+      <div id="status-card" class="status-alert success">
+        <div class="status-icon" id="status-icon">✓</div>
+        <div>
+          <div class="status-title" id="status-title">Centrage et Masse conformes</div>
+          <div class="status-desc" id="status-desc">Chargement initial...</div>
+        </div>
+      </div>
+
+      <!-- Graph Card -->
+      <div class="card">
+        <div class="card-header">Graphique des enveloppes de centrage</div>
+        <div class="card-body" style="padding: 1rem 0;">
+          <div id="chart-container"></div>
+        </div>
+      </div>
+
+      <!-- Calculation Table Card -->
+      <div class="card">
+        <div class="card-header">Tableau de calcul détaillé</div>
+        <div class="card-body" style="padding: 0;">
+          <div class="table-container">
+            <table>
+              <thead>
+                <tr>
+                  <th>Élément de chargement</th>
+                  <th class="text-right">Masse (kg)</th>
+                  <th class="text-right">Bras de levier (m)</th>
+                  <th class="text-right">Moment (m.kg)</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td>Masse à vide corrigée</td>
+                  <td id="row-empty-mass" class="text-right font-mono">0.0</td>
+                  <td id="row-empty-arm" class="text-right font-mono">0.00</td>
+                  <td id="row-empty-moment" class="text-right font-mono">0.00</td>
+                </tr>
+                <tr>
+                  <td>Pilote et passager avant</td>
+                  <td id="row-pilot-mass" class="text-right font-mono">0.0</td>
+                  <td id="row-pilot-arm" class="text-right font-mono">0.00</td>
+                  <td id="row-pilot-moment" class="text-right font-mono">0.00</td>
+                </tr>
+                <tr>
+                  <td>Passagers arrière</td>
+                  <td id="row-pax-mass" class="text-right font-mono">0.0</td>
+                  <td id="row-pax-arm" class="text-right font-mono">0.00</td>
+                  <td id="row-pax-moment" class="text-right font-mono">0.00</td>
+                </tr>
+                <tr>
+                  <td>
+                    Carburant
+                    <span class="badge badge-gray" id="row-fuel-volume">0.0 L</span>
+                  </td>
+                  <td id="row-fuel-mass" class="text-right font-mono">0.0</td>
+                  <td id="row-fuel-arm" class="text-right font-mono">0.00</td>
+                  <td id="row-fuel-moment" class="text-right font-mono">0.00</td>
+                </tr>
+                <tr>
+                  <td>Bagages</td>
+                  <td id="row-baggage-mass" class="text-right font-mono">0.0</td>
+                  <td id="row-baggage-arm" class="text-right font-mono">0.00</td>
+                  <td id="row-baggage-moment" class="text-right font-mono">0.00</td>
+                </tr>
+                <tr class="highlight-row-ramp">
+                  <td>Masse au roulage</td>
+                  <td id="row-ramp-mass" class="text-right font-mono">0.0</td>
+                  <td id="row-ramp-arm" class="text-right font-mono">0.00</td>
+                  <td id="row-ramp-moment" class="text-right font-mono">0.00</td>
+                </tr>
+                <tr>
+                  <td>Consommation moyenne au roulage</td>
+                  <td id="row-conso-mass" class="text-right font-mono">0.0</td>
+                  <td id="row-conso-arm" class="text-right font-mono">0.00</td>
+                  <td id="row-conso-moment" class="text-right font-mono">0.00</td>
+                </tr>
+                <tr class="highlight-row-takeoff">
+                  <td>Masse au décollage</td>
+                  <td id="row-takeoff-mass" class="text-right font-mono">0.0</td>
+                  <td id="row-takeoff-arm" class="text-right font-mono">0.00</td>
+                  <td id="row-takeoff-moment" class="text-right font-mono">0.00</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <footer>
+    <a href="centrage.xlsx" class="excel-download-btn" download>
+      <svg class="excel-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+        <polyline points="7 10 12 15 17 10"></polyline>
+        <line x1="12" y1="15" x2="12" y2="3"></line>
+      </svg>
+      Télécharger le fichier Excel de centrage (centrage.xlsx)
+    </a>
+  </footer>
+
+  <script src="centrage.js"></script>
+</body>
+</html>

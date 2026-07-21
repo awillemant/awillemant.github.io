@@ -235,6 +235,7 @@
       align-items: center;
       margin: 20px 0;
       position: relative;
+      width: 100%;
     }
 
     .canadian-container {
@@ -261,7 +262,7 @@
       filter: drop-shadow(0px 5px 6px rgba(0, 0, 0, 0.45));
       transition: transform var(--anim-duration) cubic-bezier(0.18, 0.89, 0.32, 1.28);
       z-index: 3;
-      transform-origin: 50% var(--split-pos);
+      transform-origin: 100% var(--split-pos); /* Pivots around bottom-right of the split line */
     }
 
     .head-bottom-shadow-wrapper {
@@ -286,40 +287,32 @@
 
     /* 
       Keyframes details (1.2s total):
-      0s - 0.15s: Mouth opens straight up.
-      0.15s - 0.3s: Mouth pivots by 30° clockwise.
+      0s - 0.3s: Mouth pivots by 30° clockwise directly (no translate up).
       0.3s - 0.8s (0.5s duration): Mouth shakes rapidly around 30° pivot.
-      0.8s - 1.0s: Mouth pivots back to 0° (still open).
-      1.0s - 1.2s: Mouth closes.
+      0.8s - 1.2s: Mouth pivots back to 0° directly.
     */
     @keyframes custom-mouth-anim {
       0% {
-        transform: translateY(0) rotate(0deg);
+        transform: rotate(0deg);
       }
-      12.5% { /* 0.15s: opens */
-        transform: translateY(calc(-1 * var(--split-gap))) rotate(0deg);
-      }
-      25% { /* 0.3s: pivots 30deg right */
-        transform: translateY(calc(-1 * var(--split-gap))) rotate(30deg);
+      25% { /* 0.3s: pivots 30deg right directly */
+        transform: rotate(30deg);
       }
       /* Tremblement / Shaking pendant 0.5s (de 25% à 67%) */
-      29% { transform: translateY(calc(-1 * var(--split-gap) + 2px)) rotate(32deg); }
-      33% { transform: translateY(calc(-1 * var(--split-gap) - 2px)) rotate(28deg); }
-      37% { transform: translateY(calc(-1 * var(--split-gap) + 1px)) rotate(31deg); }
-      41% { transform: translateY(calc(-1 * var(--split-gap) - 1px)) rotate(29deg); }
-      45% { transform: translateY(calc(-1 * var(--split-gap) + 2px)) rotate(32deg); }
-      49% { transform: translateY(calc(-1 * var(--split-gap) - 2px)) rotate(28deg); }
-      53% { transform: translateY(calc(-1 * var(--split-gap) + 1px)) rotate(31deg); }
-      57% { transform: translateY(calc(-1 * var(--split-gap) - 1px)) rotate(29deg); }
-      61% { transform: translateY(calc(-1 * var(--split-gap) + 2px)) rotate(32deg); }
+      29% { transform: rotate(32deg); }
+      33% { transform: rotate(28deg); }
+      37% { transform: rotate(31deg); }
+      41% { transform: rotate(29deg); }
+      45% { transform: rotate(32deg); }
+      49% { transform: rotate(28deg); }
+      53% { transform: rotate(31deg); }
+      57% { transform: rotate(29deg); }
+      61% { transform: rotate(32deg); }
       67% { /* 0.8s: end of tremble, still pivoted */
-        transform: translateY(calc(-1 * var(--split-gap))) rotate(30deg);
+        transform: rotate(30deg);
       }
-      83.3% { /* 1.0s: returns to 0deg (un-pivot) but remains open */
-        transform: translateY(calc(-1 * var(--split-gap))) rotate(0deg);
-      }
-      100% { /* 1.2s: returns to closed position */
-        transform: translateY(0) rotate(0deg);
+      100% { /* 1.2s: returns to closed position directly */
+        transform: rotate(0deg);
       }
     }
 
@@ -371,6 +364,38 @@
       border-radius: 50% 50% 0 0;
       border: 1.5px solid #b9293e;
       box-shadow: 0 -2px 4px rgba(0,0,0,0.1);
+    }
+
+    /* Falling Grasshopper Styles */
+    .falling-grasshopper {
+      position: absolute;
+      font-size: 3.5rem;
+      z-index: 5;
+      pointer-events: none;
+      transform-origin: bottom center;
+      animation: grasshopper-fall 0.7s cubic-bezier(0.25, 1, 0.5, 1) forwards;
+    }
+
+    @keyframes grasshopper-fall {
+      0% {
+        transform: translateY(-100vh) rotate(-45deg) scaleY(1);
+      }
+      60% {
+        /* Hits target position on the ground */
+        transform: translateY(0) rotate(0deg) scaleY(1);
+      }
+      75% {
+        /* First bounce */
+        transform: translateY(-30px) rotate(15deg) scaleY(1.05);
+      }
+      90% {
+        /* Landing squash */
+        transform: translateY(0) rotate(0deg) scaleY(0.8) scaleX(1.2);
+      }
+      100% {
+        /* Settle and stand */
+        transform: translateY(0) rotate(0deg) scaleY(1) scaleX(1);
+      }
     }
 
     /* Button Area */
@@ -454,7 +479,7 @@
   <div class="content-container">
     <header>
       <h1 class="title">Judith et la Sauterelle</h1>
-    
+     
     </header>
 
     <!-- Character Display Area -->
@@ -462,10 +487,7 @@
       <div class="canadian-container" id="canadian-container" title="Cliquez sur ma tête pour m'ouvrir la bouche !">
         <div class="canadian-wrapper" id="canadian-wrapper">
           
-          <!-- Inside of the Mouth (grows/appears on split) -->
-          <div class="mouth-inside">
-            <div class="tongue"></div>
-          </div>
+         
           
           <!-- Bottom Half of the Head (stationary) -->
           <div class="head-bottom-shadow-wrapper">
@@ -482,10 +504,11 @@
 
     <!-- Main Interactive Button -->
     <div class="button-area">
-      <button class="south-park-btn" id="sauterelle-btn">🦗</button>
+      <button class="south-park-btn" id="sauterelle-btn">Surprise !</button>
     </div>
 
-  
+   
+  </div>
 
   <script>
     // Audio State Management
@@ -504,6 +527,47 @@
       if (audioCtx.state === 'suspended') {
         audioCtx.resume();
       }
+    }
+
+    // Synthesize a funny sliding whistle sound for the falling grasshopper
+    function playFallingSound() {
+      initAudio();
+      const ctx = audioCtx;
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      
+      osc.connect(gain);
+      gain.connect(ctx.destination);
+      
+      osc.type = 'sine';
+      // Descending slide whistle frequency
+      osc.frequency.setValueAtTime(800, ctx.currentTime);
+      osc.frequency.exponentialRampToValueAtTime(150, ctx.currentTime + 0.5);
+      
+      gain.gain.setValueAtTime(0, ctx.currentTime);
+      gain.gain.linearRampToValueAtTime(volume * 0.25, ctx.currentTime + 0.1);
+      gain.gain.exponentialRampToValueAtTime(0.01, ctx.currentTime + 0.5);
+      
+      osc.start();
+      osc.stop(ctx.currentTime + 0.5);
+      
+      // When it lands on the ground (around 0.45s), play a small wooden pop/boing landing sound
+      setTimeout(() => {
+        const oscLand = ctx.createOscillator();
+        const gainLand = ctx.createGain();
+        oscLand.connect(gainLand);
+        gainLand.connect(ctx.destination);
+        
+        oscLand.type = 'triangle';
+        oscLand.frequency.setValueAtTime(220, ctx.currentTime);
+        oscLand.frequency.exponentialRampToValueAtTime(440, ctx.currentTime + 0.15);
+        
+        gainLand.gain.setValueAtTime(volume * 0.3, ctx.currentTime);
+        gainLand.gain.exponentialRampToValueAtTime(0.01, ctx.currentTime + 0.15);
+        
+        oscLand.start();
+        oscLand.stop(ctx.currentTime + 0.15);
+      }, 450);
     }
 
     // Handle standard manual mouth flapping (toggled or clicked)
@@ -560,7 +624,7 @@
     function playScreamManual() {
       initAudio();
       
-      mp4Audio.currentTime = 0.6; // Starts 0.3s earlier into the track
+      mp4Audio.currentTime = 0.3; // Starts 0.3s earlier into the track
       mp4Audio.volume = volume;
       
       mp4Audio.play()
@@ -577,7 +641,7 @@
     function playScreamForCustomAnim() {
       initAudio();
       
-      mp4Audio.currentTime = 0.6; // Starts 0.3s earlier into the track
+      mp4Audio.currentTime = 0.3; // Starts 0.3s earlier into the track
       mp4Audio.volume = volume;
       mp4Audio.play().catch(err => console.warn(err));
     }
@@ -590,7 +654,7 @@
 
     let isAnimating = false;
 
-    // Sauterelle action: Mouth opens, pivots 30° right, shakes 0.5s, closes (NO JUMP)
+    // Sauterelle action: Grasshopper falls first, THEN mouth animation + scream
     btn.addEventListener('click', () => {
       if (isAnimating) return;
       isAnimating = true;
@@ -599,18 +663,46 @@
       stopMouthFlapping();
       wrapper.classList.remove('is-open');
 
-      // 1. Trigger the mouth custom CSS keyframes (Opens -> pivots 30deg -> shakes 0.5s -> closes)
-      topHead.classList.add('custom-active');
+      // 1. Create and animate the falling grasshopper next to the marionette
+      const grasshopper = document.createElement('div');
+      grasshopper.className = 'falling-grasshopper';
+      grasshopper.innerHTML = '🦗';
       
-      // 2. Play the MP4 scream (starting at 0.3s)
-      playScreamForCustomAnim();
+      const charArea = document.querySelector('.character-area');
+      charArea.appendChild(grasshopper);
+      
+      // Position the grasshopper next to her right side (screen-right of the marionette)
+      grasshopper.style.left = 'calc(50% + 130px)';
+      grasshopper.style.bottom = '12%'; // Lands on the snowy ground near her shoulder level
+      
+      // Play funny slide/falling sound
+      playFallingSound();
 
-      // 3. Clean up and return to place when the 1.2s animation finishes
+      // 2. Wait exactly for the grasshopper to land and settle (0.7s) before playing the scream
       setTimeout(() => {
-        topHead.classList.remove('custom-active');
-        mp4Audio.pause();
-        isAnimating = false;
-      }, 1200); // matches the 1.2s mouth keyframe duration
+        // Trigger the mouth custom CSS keyframes (Opens -> pivots 30deg -> shakes 0.5s -> closes)
+        topHead.classList.add('custom-active');
+        
+        // Play the MP4 scream (starting at 0.3s)
+        playScreamForCustomAnim();
+
+        // 3. Clean up the mouth animation after 1.2s
+        setTimeout(() => {
+          topHead.classList.remove('custom-active');
+          mp4Audio.pause();
+          
+          // Smoothly fade out the grasshopper
+          grasshopper.style.transition = 'opacity 0.4s ease';
+          grasshopper.style.opacity = '0';
+          
+          setTimeout(() => {
+            grasshopper.remove();
+            isAnimating = false;
+          }, 400);
+          
+        }, 1200); // matches the 1.2s mouth keyframe duration
+        
+      }, 700); // 0.7s matches the fall animation duration
     });
 
     // Clicking directly on the head toggles it open/closed manually

@@ -1,0 +1,639 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Sauterelle Canadienne - South Park Style</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka+One&family=Sniglet:wght@800&family=Quicksand:wght@500;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --img-width: 165px;
+      --img-height: 172px;
+      --scale: 1.8;
+      --split-pos: 46%; /* Fixed to 46% */
+      --split-gap: 45px; /* Fixed opening gap */
+      --anim-duration: 0.15s; /* Snappy South Park puppet speed */
+    }
+
+    body {
+      margin: 0;
+      padding: 0;
+      width: 100vw;
+      height: 100vh;
+      height: 100dvh;
+      overflow: hidden;
+      font-family: 'Quicksand', sans-serif;
+      background: linear-gradient(to bottom, #72c3fc 0%, #addefa 60%, #e7f5ff 100%);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      align-items: center;
+      user-select: none;
+    }
+
+    /* South Park Style Background */
+    .sp-background {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 0;
+      overflow: hidden;
+      pointer-events: none;
+    }
+
+    /* Snowy Hills */
+    .snow-hill-back {
+      position: absolute;
+      bottom: 5%;
+      left: -20%;
+      width: 80%;
+      height: 35%;
+      background-color: #f1f5f9;
+      border-radius: 50% 50% 0 0;
+      z-index: 1;
+    }
+
+    .snow-hill-front {
+      position: absolute;
+      bottom: 0;
+      right: -20%;
+      width: 80%;
+      height: 25%;
+      background-color: #e2e8f0;
+      border-radius: 50% 50% 0 0;
+      z-index: 3;
+    }
+
+    .snow-ground {
+      position: absolute;
+      bottom: 0;
+      left: -10%;
+      width: 120%;
+      height: 16%;
+      background-color: #f8fafc;
+      border-radius: 50% 50% 0 0;
+      box-shadow: 0 -5px 15px rgba(0,0,0,0.02);
+      z-index: 4;
+    }
+
+    /* Mountains */
+    .mountain {
+      position: absolute;
+      bottom: 15%;
+      border-left: 180px solid transparent;
+      border-right: 180px solid transparent;
+      border-bottom: 240px solid #cbd5e1;
+      z-index: 0;
+    }
+
+    .mountain::after {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: -54px;
+      border-left: 54px solid transparent;
+      border-right: 54px solid transparent;
+      border-bottom: 72px solid #ffffff; /* Snow cap */
+    }
+
+    .mountain-1 { left: -5%; bottom: 12%; }
+    .mountain-2 { right: -5%; bottom: 10%; transform: scale(0.85); }
+    .mountain-3 { left: 35%; bottom: 8%; transform: scale(1.1); }
+
+    /* Pine Trees */
+    .pine-tree {
+      position: absolute;
+      width: 0;
+      height: 0;
+      border-left: 20px solid transparent;
+      border-right: 20px solid transparent;
+      border-bottom: 50px solid #1e3f20;
+      z-index: 2;
+    }
+
+    .pine-tree::before {
+      content: '';
+      position: absolute;
+      top: 20px;
+      left: -15px;
+      border-left: 15px solid transparent;
+      border-right: 15px solid transparent;
+      border-bottom: 40px solid #1e3f20;
+    }
+
+    .pine-tree-1 { left: 15%; bottom: 18%; transform: scale(1.3); }
+    .pine-tree-2 { right: 20%; bottom: 14%; transform: scale(1.1); }
+    .pine-tree-3 { left: 45%; bottom: 12%; transform: scale(0.9); }
+    .pine-tree-4 { right: 40%; bottom: 16%; transform: scale(1.2); }
+
+    /* Clouds */
+    .cloud {
+      position: absolute;
+      background-color: #ffffff;
+      border-radius: 50px;
+      opacity: 0.85;
+      animation: drift 45s linear infinite;
+    }
+    .cloud::before, .cloud::after {
+      content: '';
+      position: absolute;
+      background-color: #ffffff;
+      border-radius: 50%;
+    }
+    .cloud-1 {
+      width: 120px;
+      height: 40px;
+      top: 15%;
+      left: -150px;
+    }
+    .cloud-1::before { width: 50px; height: 50px; top: -20px; left: 20px; }
+    .cloud-1::after { width: 40px; height: 40px; top: -15px; left: 60px; }
+
+    .cloud-2 {
+      width: 150px;
+      height: 45px;
+      top: 28%;
+      left: -200px;
+      animation-delay: 15s;
+      animation-duration: 55s;
+      transform: scale(0.85);
+    }
+    .cloud-2::before { width: 60px; height: 60px; top: -25px; left: 30px; }
+    .cloud-2::after { width: 50px; height: 50px; top: -20px; left: 75px; }
+
+    @keyframes drift {
+      0% { left: -200px; }
+      100% { left: 105vw; }
+    }
+
+    /* Content Layout */
+    .content-container {
+      position: relative;
+      z-index: 10;
+      width: 100%;
+      max-width: 500px;
+      height: 100%;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      align-items: center;
+      padding: 30px 15px;
+      box-sizing: border-box;
+    }
+
+    /* Header styling resembling South Park's outline style */
+    header {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      margin-top: 10px;
+    }
+
+    .title {
+      font-family: 'Fredoka One', cursive;
+      font-size: 2.4rem;
+      color: #e52423;
+      margin: 0;
+      text-align: center;
+      letter-spacing: 0.5px;
+      line-height: 1.1;
+      text-shadow: 
+        -3px -3px 0 #fff,  
+         3px -3px 0 #fff,
+        -3px  3px 0 #fff,
+         3px  3px 0 #fff,
+        -4px -4px 0 #000,
+         4px -4px 0 #000,
+        -4px  4px 0 #000,
+         4px  4px 0 #000,
+         0px  6px 0px rgba(0,0,0,0.15);
+    }
+
+    .subtitle {
+      font-size: 0.9rem;
+      color: #475569;
+      background-color: rgba(255, 255, 255, 0.9);
+      padding: 4px 12px;
+      border-radius: 20px;
+      margin-top: 8px;
+      font-weight: 700;
+      border: 2px solid #000;
+      box-shadow: 0 3px 0 #000;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+
+    /* Character Area */
+    .character-area {
+      flex-grow: 1;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      margin: 20px 0;
+      position: relative;
+    }
+
+    .canadian-container {
+      position: relative;
+      width: calc(var(--img-width) * var(--scale));
+      height: calc(var(--img-height) * var(--scale));
+      transform-origin: bottom center;
+      cursor: pointer;
+    }
+
+    .canadian-wrapper {
+      position: relative;
+      width: 100%;
+      height: 100%;
+    }
+
+    /* Head Shadow Wrappers (allows shadow around clipped shapes) */
+    .head-top-shadow-wrapper {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      filter: drop-shadow(0px 5px 6px rgba(0, 0, 0, 0.45));
+      transition: transform var(--anim-duration) cubic-bezier(0.18, 0.89, 0.32, 1.28);
+      z-index: 3;
+      transform-origin: 50% var(--split-pos);
+    }
+
+    .head-bottom-shadow-wrapper {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      filter: drop-shadow(0px 2px 3px rgba(0, 0, 0, 0.35));
+      z-index: 2;
+    }
+
+    /* Split action (manual/standard puppet) */
+    .canadian-wrapper.is-open .head-top-shadow-wrapper {
+      transform: translateY(calc(-1 * var(--split-gap))) rotate(0deg);
+    }
+
+    /* Custom Mouth Pivot & Shake Keyframe Animation Class */
+    .head-top-shadow-wrapper.custom-active {
+      animation: custom-mouth-anim 1.2s cubic-bezier(0.25, 1, 0.5, 1) forwards;
+    }
+
+    /* 
+      Keyframes details (1.2s total):
+      0s - 0.15s: Mouth opens straight up.
+      0.15s - 0.3s: Mouth pivots by 30° clockwise.
+      0.3s - 0.8s (0.5s duration): Mouth shakes rapidly around 30° pivot.
+      0.8s - 1.0s: Mouth pivots back to 0° (still open).
+      1.0s - 1.2s: Mouth closes.
+    */
+    @keyframes custom-mouth-anim {
+      0% {
+        transform: translateY(0) rotate(0deg);
+      }
+      12.5% { /* 0.15s: opens */
+        transform: translateY(calc(-1 * var(--split-gap))) rotate(0deg);
+      }
+      25% { /* 0.3s: pivots 30deg right */
+        transform: translateY(calc(-1 * var(--split-gap))) rotate(30deg);
+      }
+      /* Tremblement / Shaking pendant 0.5s (de 25% à 67%) */
+      29% { transform: translateY(calc(-1 * var(--split-gap) + 2px)) rotate(32deg); }
+      33% { transform: translateY(calc(-1 * var(--split-gap) - 2px)) rotate(28deg); }
+      37% { transform: translateY(calc(-1 * var(--split-gap) + 1px)) rotate(31deg); }
+      41% { transform: translateY(calc(-1 * var(--split-gap) - 1px)) rotate(29deg); }
+      45% { transform: translateY(calc(-1 * var(--split-gap) + 2px)) rotate(32deg); }
+      49% { transform: translateY(calc(-1 * var(--split-gap) - 2px)) rotate(28deg); }
+      53% { transform: translateY(calc(-1 * var(--split-gap) + 1px)) rotate(31deg); }
+      57% { transform: translateY(calc(-1 * var(--split-gap) - 1px)) rotate(29deg); }
+      61% { transform: translateY(calc(-1 * var(--split-gap) + 2px)) rotate(32deg); }
+      67% { /* 0.8s: end of tremble, still pivoted */
+        transform: translateY(calc(-1 * var(--split-gap))) rotate(30deg);
+      }
+      83.3% { /* 1.0s: returns to 0deg (un-pivot) but remains open */
+        transform: translateY(calc(-1 * var(--split-gap))) rotate(0deg);
+      }
+      100% { /* 1.2s: returns to closed position */
+        transform: translateY(0) rotate(0deg);
+      }
+    }
+
+    /* Head Parts displaying the same image, clipped differently */
+    .head-part {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background-image: url('IMG_7528.PNG');
+      background-size: 100% 100%;
+      background-repeat: no-repeat;
+    }
+
+    .head-top {
+      /* Clips the bottom out, showing only from 0 to --split-pos */
+      clip-path: inset(0 0 calc(100% - var(--split-pos)) 0);
+    }
+
+    .head-bottom {
+      /* Clips the top out, showing only from (--split-pos - 0.4% overlap) to 100% */
+      clip-path: inset(calc(var(--split-pos) - 0.4%) 0 0 0);
+    }
+
+    /* Black inside mouth revealed when splitting */
+    .mouth-inside {
+      position: absolute;
+      top: calc(var(--split-pos) - 12px);
+      left: 31%;
+      width: 38%;
+      height: calc(var(--split-gap) + 24px);
+      background-color: #0b0b0b;
+      border-radius: 40% 40% 30% 30% / 50% 50% 20% 20%;
+      border: 2px solid #5a1212;
+      z-index: 1; /* behind the head shadow wrappers */
+      box-shadow: inset 0 2px 6px rgba(0,0,0,0.8);
+      overflow: hidden;
+    }
+
+    /* Hilarious pink tongue inside mouth */
+    .tongue {
+      position: absolute;
+      bottom: 5px;
+      left: 20%;
+      width: 60%;
+      height: 30%;
+      background-color: #ff5e7e;
+      border-radius: 50% 50% 0 0;
+      border: 1.5px solid #b9293e;
+      box-shadow: 0 -2px 4px rgba(0,0,0,0.1);
+    }
+
+    /* Button Area */
+    .button-area {
+      margin-bottom: 25px;
+      z-index: 10;
+    }
+
+    .south-park-btn {
+      font-family: 'Sniglet', cursive;
+      font-size: 1.8rem;
+      background-color: #ffcc00;
+      color: #1e293b;
+      border: 4px solid #000;
+      border-radius: 20px;
+      padding: 12px 40px;
+      cursor: pointer;
+      box-shadow: 0 8px 0 #000, 0 10px 15px rgba(0,0,0,0.15);
+      transition: all 0.1s ease;
+      transform: translateY(0);
+      outline: none;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .south-park-btn:hover {
+      background-color: #ffd633;
+      transform: translateY(-2px);
+      box-shadow: 0 10px 0 #000, 0 12px 18px rgba(0,0,0,0.18);
+    }
+
+    .south-park-btn:active {
+      transform: translateY(6px);
+      box-shadow: 0 2px 0 #000, 0 4px 8px rgba(0,0,0,0.1);
+    }
+
+    /* Keyboard / Tip Box */
+    .tip-box {
+      font-size: 0.8rem;
+      text-align: center;
+      color: #475569;
+      font-weight: bold;
+      background: rgba(255, 255, 255, 0.85);
+      padding: 8px 16px;
+      border-radius: 12px;
+      border: 2px solid #000;
+      box-shadow: 0 4px 0 rgba(0,0,0,0.15);
+      z-index: 10;
+    }
+
+    /* Responsive Scaling for smaller heights */
+    @media (max-height: 720px) {
+      .title { font-size: 1.8rem; }
+      .subtitle { font-size: 0.75rem; margin-top: 4px; }
+      :root { --scale: 1.5; }
+      .south-park-btn { font-size: 1.4rem; padding: 8px 30px; }
+      .mountain { border-bottom-width: 180px; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- South Park Environment Background -->
+  <div class="sp-background">
+    <div class="cloud cloud-1"></div>
+    <div class="cloud cloud-2"></div>
+    <div class="mountain mountain-1"></div>
+    <div class="mountain mountain-3"></div>
+    <div class="mountain mountain-2"></div>
+    <div class="snow-hill-back"></div>
+    <div class="pine-tree pine-tree-1"></div>
+    <div class="pine-tree pine-tree-3"></div>
+    <div class="snow-hill-front"></div>
+    <div class="pine-tree pine-tree-2"></div>
+    <div class="pine-tree pine-tree-4"></div>
+    <div class="snow-ground"></div>
+  </div>
+
+  <!-- Foreground Application Core -->
+  <div class="content-container">
+    <header>
+      <h1 class="title">Judith et la Sauterelle</h1>
+    
+    </header>
+
+    <!-- Character Display Area -->
+    <div class="character-area">
+      <div class="canadian-container" id="canadian-container" title="Cliquez sur ma tête pour m'ouvrir la bouche !">
+        <div class="canadian-wrapper" id="canadian-wrapper">
+          
+          <!-- Inside of the Mouth (grows/appears on split) -->
+          <div class="mouth-inside">
+            <div class="tongue"></div>
+          </div>
+          
+          <!-- Bottom Half of the Head (stationary) -->
+          <div class="head-bottom-shadow-wrapper">
+            <div class="head-part head-bottom"></div>
+          </div>
+          
+          <!-- Top Half of the Head (translates up & pivots) -->
+          <div class="head-top-shadow-wrapper" id="head-top-wrapper">
+            <div class="head-part head-top"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Main Interactive Button -->
+    <div class="button-area">
+      <button class="south-park-btn" id="sauterelle-btn">🦗</button>
+    </div>
+
+  
+
+  <script>
+    // Audio State Management
+    let audioCtx = null;
+    const volume = 0.45; // Fixed comfortable default volume (45%)
+
+    // Load the MP4 scream audio
+    const mp4Audio = new Audio('WhatsApp Video 2026-07-14 at 22.53.50.mp4');
+    let mouthFlapInterval = null;
+
+    // Initialization of Web Audio Context upon user interaction
+    function initAudio() {
+      if (!audioCtx) {
+        audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+      }
+      if (audioCtx.state === 'suspended') {
+        audioCtx.resume();
+      }
+    }
+
+    // Handle standard manual mouth flapping (toggled or clicked)
+    function startMouthFlapping() {
+      if (mouthFlapInterval) return; // already flapping
+      
+      let isOpen = false;
+      mouthFlapInterval = setInterval(() => {
+        if (mp4Audio.paused || mp4Audio.ended) {
+          stopMouthFlapping();
+          return;
+        }
+        
+        isOpen = !isOpen;
+        if (isOpen) {
+          wrapper.classList.add('is-open');
+        } else {
+          wrapper.classList.remove('is-open');
+        }
+      }, 120);
+    }
+
+    function stopMouthFlapping() {
+      if (mouthFlapInterval) {
+        clearInterval(mouthFlapInterval);
+        mouthFlapInterval = null;
+      }
+      wrapper.classList.remove('is-open');
+    }
+
+    // Manual fallback flapping in case of browser audio blocks or mutes
+    function startMouthFlappingManualFallback() {
+      if (mouthFlapInterval) return;
+      
+      let count = 0;
+      const maxCount = 12; // about 1.5 seconds of flapping
+      mouthFlapInterval = setInterval(() => {
+        if (count >= maxCount) {
+          stopMouthFlapping();
+          return;
+        }
+        const isOpen = count % 2 === 0;
+        if (isOpen) {
+          wrapper.classList.add('is-open');
+        } else {
+          wrapper.classList.remove('is-open');
+        }
+        count++;
+      }, 120);
+    }
+
+    // Play the MP4 scream and trigger manual flapping (for direct click actions)
+    // Starts at 0.3s to skip any initial silence/delay and make it responsive
+    function playScreamManual() {
+      initAudio();
+      
+      mp4Audio.currentTime = 0.6; // Starts 0.3s earlier into the track
+      mp4Audio.volume = volume;
+      
+      mp4Audio.play()
+        .then(() => {
+          startMouthFlapping();
+        })
+        .catch(err => {
+          console.warn("Audio playback was blocked or failed:", err);
+          startMouthFlappingManualFallback();
+        });
+    }
+
+    // Trigger MP4 audio starting 0.3s earlier for custom CSS animation
+    function playScreamForCustomAnim() {
+      initAudio();
+      
+      mp4Audio.currentTime = 0.6; // Starts 0.3s earlier into the track
+      mp4Audio.volume = volume;
+      mp4Audio.play().catch(err => console.warn(err));
+    }
+
+    // Interactive Canadian Animation & Mechanics
+    const btn = document.getElementById('sauterelle-btn');
+    const container = document.getElementById('canadian-container');
+    const wrapper = document.getElementById('canadian-wrapper');
+    const topHead = document.getElementById('head-top-wrapper');
+
+    let isAnimating = false;
+
+    // Sauterelle action: Mouth opens, pivots 30° right, shakes 0.5s, closes (NO JUMP)
+    btn.addEventListener('click', () => {
+      if (isAnimating) return;
+      isAnimating = true;
+      
+      // If manual mouth flapping is active, stop it
+      stopMouthFlapping();
+      wrapper.classList.remove('is-open');
+
+      // 1. Trigger the mouth custom CSS keyframes (Opens -> pivots 30deg -> shakes 0.5s -> closes)
+      topHead.classList.add('custom-active');
+      
+      // 2. Play the MP4 scream (starting at 0.3s)
+      playScreamForCustomAnim();
+
+      // 3. Clean up and return to place when the 1.2s animation finishes
+      setTimeout(() => {
+        topHead.classList.remove('custom-active');
+        mp4Audio.pause();
+        isAnimating = false;
+      }, 1200); // matches the 1.2s mouth keyframe duration
+    });
+
+    // Clicking directly on the head toggles it open/closed manually
+    container.addEventListener('click', (e) => {
+      if (isAnimating) return;
+
+      const shouldOpen = !wrapper.classList.contains('is-open');
+      
+      if (shouldOpen) {
+        playScreamManual();
+      } else {
+        mp4Audio.pause();
+        stopMouthFlapping();
+      }
+    });
+
+    // Keyboard Spacebar trigger
+    window.addEventListener('keydown', (e) => {
+      if (e.code === 'Space' && e.target === document.body) {
+        e.preventDefault(); // Stop page scrolling
+        btn.click();
+      }
+    });
+  </script>
+</body>
+</html>

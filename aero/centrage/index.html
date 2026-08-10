@@ -68,8 +68,8 @@
             <div class="label-hint" id="fuel-hint">Limite max : 162 L</div>
           </label>
           <div class="slider-container">
-            <input type="range" id="fuel-liters-slider" min="0" max="162" step="0.5" oninput="syncInput('fuel-liters')">
-            <input type="number" id="fuel-liters" class="range-val-input" min="0" max="182" step="0.1" oninput="syncSlider('fuel-liters')">
+            <input type="range" id="fuel-liters-slider" min="0" max="162" step="1" oninput="syncInput('fuel-liters')">
+            <input type="number" id="fuel-liters" class="range-val-input" min="0" max="182" step="1" oninput="syncSlider('fuel-liters')">
           </div>
           <div class="label-hint" id="fuel-mass-equiv" style="text-align: right; font-weight: 500; color: var(--secondary);">
             Masse équivalente : 0.0 kg
@@ -82,8 +82,8 @@
             <div class="label-hint" id="baggage-hint">Limite max : 23 kg</div>
           </label>
           <div class="slider-container">
-            <input type="range" id="baggage-slider" min="0" max="23" step="0.5" oninput="syncInput('baggage')">
-            <input type="number" id="baggage" class="range-val-input" min="0" max="91" step="0.1" oninput="syncSlider('baggage')">
+            <input type="range" id="baggage-slider" min="0" max="23" step="1" oninput="syncInput('baggage')">
+            <input type="number" id="baggage" class="range-val-input" min="0" max="91" step="1" oninput="syncSlider('baggage')">
           </div>
         </div>
 
@@ -91,8 +91,8 @@
         <div style="margin-top: 1.5rem; border-top: 1px solid var(--border); padding-top: 1rem;">
           <label style="font-size: 0.8rem; text-transform: uppercase; letter-spacing: 0.05em; color: var(--text-muted);">Configurations types</label>
           <div class="preset-container">
-            <button onclick="applyPreset(160, 0, 100, 5)">Pilote + Copilote</button>
-            <button onclick="applyPreset(160, 140, 162, 20)">4 Personnes + Plein</button>
+            <button onclick="applyPreset(175, 10, 100, 10)">Pilote + Copilote</button>
+            <button onclick="applyPreset(1750, 140, 'max', 20)">4 Personnes + Plein</button>
           </div>
         </div>
       </div>

@@ -1,0 +1,1145 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>L'Anniversaire et les Jus de Fruits - Fractions CM2 (Visualisation Interactive)</title>
+    <style>
+        :root {
+            --bg-page: #F8FAFC;
+            --text-dark: #0F172A;
+            --text-muted: #64748B;
+            --party-purple: #6D28D9;
+            --party-gradient: linear-gradient(135deg, #4C1D95 0%, #7C3AED 100%);
+            
+            /* Danse 1 (3/17) - Orange pétillant */
+            --d1-color: #EA580C;
+            --d1-bg: #FFEDD5;
+            --d1-border: #C2410C;
+            
+            /* Danse 2 (1/3) - Framboise / Groseille */
+            --d2-color: #DB2777;
+            --d2-bg: #FCE7F3;
+            --d2-border: #BE185D;
+            
+            /* Reste (25 bouteilles) - Pomme / Menthe */
+            --reste-color: #059669;
+            --reste-bg: #D1FAE5;
+            --reste-border: #047857;
+            
+            --neutral-bottle: #F1F5F9;
+            --neutral-border: #CBD5E1;
+            --gold: #F59E0B;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+        }
+
+        body {
+            background: var(--bg-page);
+            color: var(--text-dark);
+            padding: 16px;
+            min-height: 100vh;
+        }
+
+        .container {
+            max-width: 1450px;
+            margin: 0 auto;
+            background: #FFFFFF;
+            border-radius: 20px;
+            box-shadow: 0 12px 36px rgba(15, 23, 42, 0.08);
+            overflow: hidden;
+            border: 1px solid #E2E8F0;
+        }
+
+        /* HEADER */
+        header {
+            background: var(--party-gradient);
+            color: white;
+            padding: 24px 32px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 16px;
+            border-bottom: 4px solid var(--gold);
+        }
+
+        header h1 {
+            font-size: 1.85rem;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            font-weight: 800;
+        }
+
+        .badge-cycle {
+            background: var(--gold);
+            color: #0F172A;
+            font-size: 0.85rem;
+            font-weight: 800;
+            padding: 4px 12px;
+            border-radius: 20px;
+            text-transform: uppercase;
+        }
+
+        .header-controls {
+            display: flex;
+            gap: 12px;
+            align-items: center;
+        }
+
+        .btn-header {
+            background: rgba(255, 255, 255, 0.15);
+            color: white;
+            border: 1px solid rgba(255, 255, 255, 0.3);
+            padding: 9px 18px;
+            border-radius: 10px;
+            font-weight: 600;
+            cursor: pointer;
+            text-decoration: none;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            transition: all 0.2s;
+            font-size: 0.95rem;
+        }
+
+        .btn-header:hover {
+            background: rgba(255, 255, 255, 0.28);
+            transform: translateY(-1px);
+        }
+
+        /* ENONCE BANNER */
+        .enonce-banner {
+            background: #F5F3FF;
+            border-left: 6px solid var(--party-purple);
+            padding: 18px 26px;
+            margin: 20px 32px 10px;
+            border-radius: 10px;
+            font-size: 1.25rem;
+            line-height: 1.55;
+            color: #3B0764;
+            box-shadow: 0 2px 8px rgba(109, 40, 217, 0.05);
+        }
+
+        .enonce-banner strong {
+            color: var(--party-purple);
+            font-weight: 800;
+        }
+
+        /* NAVIGATION TOOLBAR */
+        .controls-toolbar {
+            background: #FFFFFF;
+            padding: 16px 32px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 16px;
+            border-bottom: 2px solid #E2E8F0;
+        }
+
+        .step-indicators {
+            display: flex;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+
+        .step-pill {
+            padding: 8px 18px;
+            border-radius: 25px;
+            font-weight: 700;
+            font-size: 0.95rem;
+            cursor: pointer;
+            border: 2px solid #CBD5E1;
+            background: #F8FAFC;
+            color: #64748B;
+            transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        .step-pill.active {
+            background: var(--party-purple);
+            color: white;
+            border-color: var(--party-purple);
+            transform: scale(1.04);
+            box-shadow: 0 4px 12px rgba(109, 40, 217, 0.25);
+        }
+
+        .step-pill.completed {
+            background: #E2E8F0;
+            color: #334155;
+            border-color: #CBD5E1;
+        }
+
+        .nav-buttons {
+            display: flex;
+            gap: 12px;
+        }
+
+        .btn-action {
+            padding: 11px 24px;
+            border-radius: 10px;
+            font-size: 1.05rem;
+            font-weight: 700;
+            border: none;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            transition: all 0.2s;
+        }
+
+        .btn-prev {
+            background: #E2E8F0;
+            color: #475569;
+        }
+        .btn-prev:hover:not(:disabled) {
+            background: #CBD5E1;
+        }
+        .btn-prev:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        .btn-next {
+            background: #059669;
+            color: white;
+            box-shadow: 0 4px 14px rgba(5, 150, 105, 0.3);
+        }
+        .btn-next:hover:not(:disabled) {
+            background: #047857;
+            transform: translateY(-1px);
+        }
+        .btn-next:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        .btn-reset {
+            background: #F1F5F9;
+            color: #64748B;
+        }
+        .btn-reset:hover {
+            background: #E2E8F0;
+        }
+
+        /* WORKSPACE */
+        .workspace {
+            display: grid;
+            grid-template-columns: 580px 1fr;
+            gap: 28px;
+            padding: 24px 32px;
+        }
+
+        @media (max-width: 1200px) {
+            .workspace {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .panel {
+            background: #FFFFFF;
+            border: 1px solid #E2E8F0;
+            border-radius: 16px;
+            padding: 22px;
+            box-shadow: 0 4px 16px rgba(0, 0, 0, 0.03);
+        }
+
+        .panel-title {
+            font-size: 1.25rem;
+            font-weight: 800;
+            color: #1E1B4B;
+            margin-bottom: 6px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .panel-sub {
+            font-size: 0.95rem;
+            color: var(--text-muted);
+            margin-bottom: 16px;
+        }
+
+        /* 51 BOTTLES CRATE / GRID */
+        /* 17 columns x 3 rows = 51 bottles! */
+        .crate-box {
+            background: #F8FAFC;
+            border: 2px solid #CBD5E1;
+            border-radius: 14px;
+            padding: 16px 14px;
+            box-shadow: inset 0 2px 8px rgba(0,0,0,0.03);
+            margin-bottom: 14px;
+        }
+
+        .crate-label-top {
+            display: flex;
+            justify-content: space-between;
+            font-size: 0.8rem;
+            font-weight: 700;
+            color: var(--party-purple);
+            margin-bottom: 8px;
+            padding: 0 4px;
+        }
+
+        .bottles-grid {
+            display: grid;
+            grid-template-columns: repeat(17, 1fr);
+            gap: 5px;
+            width: 100%;
+        }
+
+        .bottle-col-header {
+            text-align: center;
+            font-size: 0.65rem;
+            color: #94A3B8;
+            font-weight: 700;
+            margin-bottom: 2px;
+        }
+
+        .bottle-cell {
+            aspect-ratio: 0.68;
+            background: var(--neutral-bottle);
+            border: 1.5px solid var(--neutral-border);
+            border-radius: 6px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+            position: relative;
+        }
+
+        .bottle-cell:hover {
+            transform: scale(1.35);
+            z-index: 10;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+        }
+
+        .bottle-cell .icon {
+            font-size: 1.15rem;
+            line-height: 1;
+        }
+
+        .bottle-cell .num {
+            font-size: 0.55rem;
+            font-weight: 800;
+            color: #94A3B8;
+            margin-top: 1px;
+        }
+
+        /* BOTTLE STATES */
+        .bottle-cell.d1 {
+            background: var(--d1-bg);
+            border-color: var(--d1-border);
+            color: var(--d1-color);
+        }
+        .bottle-cell.d1 .num { color: var(--d1-color); }
+
+        .bottle-cell.d2 {
+            background: var(--d2-bg);
+            border-color: var(--d2-border);
+            color: var(--d2-color);
+        }
+        .bottle-cell.d2 .num { color: var(--d2-color); }
+
+        .bottle-cell.reste {
+            background: var(--reste-bg);
+            border-color: var(--reste-border);
+            color: var(--reste-color);
+        }
+        .bottle-cell.reste .num { color: var(--reste-color); }
+
+        /* COLUMN MARKERS (Les 17 colonnes = 17èmes) */
+        .col-summary-grid {
+            display: grid;
+            grid-template-columns: repeat(17, 1fr);
+            gap: 5px;
+            margin-top: 8px;
+            text-align: center;
+            font-size: 0.68rem;
+            font-weight: 700;
+            color: #64748B;
+        }
+
+        .col-tag {
+            padding: 2px 0;
+            border-radius: 4px;
+            background: #E2E8F0;
+        }
+
+        .col-tag.active-d1 {
+            background: var(--d1-bg);
+            color: var(--d1-color);
+            border: 1px solid var(--d1-border);
+        }
+
+        /* LEGENDS */
+        .legend-grid {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            margin-top: 16px;
+            font-size: 0.98rem;
+        }
+
+        .legend-item {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 10px 14px;
+            border-radius: 8px;
+            background: #F8FAFC;
+            border: 1px solid #E2E8F0;
+            transition: all 0.3s;
+        }
+
+        .legend-left {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .legend-color {
+            width: 22px;
+            height: 22px;
+            border-radius: 6px;
+        }
+
+        .legend-val {
+            font-weight: 800;
+            font-size: 1.1rem;
+        }
+
+        /* RIGHT: BARS & EXPLANATIONS */
+        .right-column {
+            display: flex;
+            flex-direction: column;
+            gap: 22px;
+        }
+
+        .bars-container {
+            background: #F8FAFC;
+            border: 1px solid #E2E8F0;
+            border-radius: 16px;
+            padding: 20px;
+        }
+
+        .bar-label {
+            font-weight: 700;
+            font-size: 1rem;
+            color: #334155;
+            margin-bottom: 8px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .fraction-bar {
+            height: 52px;
+            display: flex;
+            border-radius: 10px;
+            overflow: hidden;
+            box-shadow: inset 0 2px 6px rgba(0,0,0,0.06);
+            border: 2px solid #CBD5E1;
+            margin-bottom: 18px;
+            background: #E2E8F0;
+        }
+
+        .bar-segment {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            font-weight: 800;
+            font-size: 1rem;
+            color: white;
+            transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+            position: relative;
+            text-shadow: 0 1px 2px rgba(0,0,0,0.3);
+        }
+
+        .bar-segment .sub-txt {
+            font-size: 0.72rem;
+            font-weight: 600;
+            opacity: 0.95;
+        }
+
+        .bar-segment.neutral {
+            background: #64748B;
+        }
+
+        .bar-segment.d1 {
+            background: var(--d1-color);
+            border-right: 2px solid rgba(255,255,255,0.4);
+        }
+
+        .bar-segment.d2 {
+            background: var(--d2-color);
+            border-right: 2px solid rgba(255,255,255,0.4);
+        }
+
+        .bar-segment.reste {
+            background: var(--reste-color);
+        }
+
+        .bar-segment.empty {
+            background: #E2E8F0;
+            color: #94A3B8;
+            text-shadow: none;
+            border-right: 2px dashed #CBD5E1;
+        }
+
+        /* CARDS */
+        .card-explanation {
+            background: #FFFFFF;
+            border-radius: 16px;
+            border-left: 8px solid var(--party-purple);
+            padding: 24px;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.04);
+            border-top: 1px solid #E2E8F0;
+            border-right: 1px solid #E2E8F0;
+            border-bottom: 1px solid #E2E8F0;
+        }
+
+        .card-explanation.step-0 { border-left-color: var(--party-purple); }
+        .card-explanation.step-1 { border-left-color: var(--d1-color); }
+        .card-explanation.step-2 { border-left-color: var(--d2-color); }
+        .card-explanation.step-3 { border-left-color: var(--reste-color); }
+        .card-explanation.step-4 { border-left-color: #2563EB; }
+
+        .card-explanation h3 {
+            font-size: 1.4rem;
+            margin-bottom: 14px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            color: #0F172A;
+        }
+
+        .card-explanation p {
+            font-size: 1.12rem;
+            line-height: 1.65;
+            margin-bottom: 14px;
+            color: #334155;
+        }
+
+        .math-box {
+            background: #F8FAFC;
+            border-radius: 10px;
+            padding: 14px 20px;
+            font-size: 1.35rem;
+            font-weight: 800;
+            color: #0F172A;
+            display: inline-block;
+            margin: 8px 0;
+            border: 2px solid #E2E8F0;
+            box-shadow: 0 2px 6px rgba(0,0,0,0.02);
+        }
+
+        .math-box.d1-box {
+            border-color: #FED7AA;
+            background: #FFF7ED;
+            color: var(--d1-color);
+        }
+
+        .math-box.d2-box {
+            border-color: #FBCFE8;
+            background: #FDF2F8;
+            color: var(--d2-color);
+        }
+
+        .math-box.reste-box {
+            border-color: #A7F3D0;
+            background: #ECFDF5;
+            color: var(--reste-color);
+        }
+
+        .rule-cm2 {
+            background: #FEF3C7;
+            border-left: 5px solid var(--gold);
+            padding: 12px 18px;
+            border-radius: 6px;
+            font-size: 1.1rem;
+            color: #78350F;
+            margin: 14px 0;
+            line-height: 1.5;
+        }
+
+        .question-classe {
+            background: #F5F3FF;
+            border-left: 5px solid var(--party-purple);
+            padding: 12px 18px;
+            border-radius: 6px;
+            font-size: 1.1rem;
+            color: #4C1D95;
+            margin: 14px 0;
+            font-style: italic;
+            line-height: 1.5;
+        }
+
+        /* TEACHER SECTION */
+        .teacher-section {
+            background: #F8FAFC;
+            border-top: 2px solid #E2E8F0;
+            padding: 26px 32px;
+        }
+
+        .teacher-header {
+            font-size: 1.3rem;
+            font-weight: 800;
+            color: #0F172A;
+            margin-bottom: 16px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .teacher-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+            gap: 20px;
+            font-size: 0.95rem;
+            line-height: 1.55;
+            color: #475569;
+        }
+
+        .teacher-card {
+            background: white;
+            padding: 20px;
+            border-radius: 12px;
+            border: 1px solid #E2E8F0;
+            box-shadow: 0 2px 6px rgba(0,0,0,0.02);
+        }
+
+        .teacher-card h4 {
+            color: #1E293B;
+            margin-bottom: 10px;
+            font-size: 1.05rem;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <!-- HEADER -->
+    <header>
+        <div>
+            <h1>🧃 L'Anniversaire et les Jus de Fruits <span class="badge-cycle">CM2 • Fractions Opérateurs</span></h1>
+        </div>
+        <div class="header-controls">
+            <button class="btn-header" onclick="window.print()">
+                🖨️ Imprimer la fiche
+            </button>
+            <button class="btn-header" onclick="toggleAutoPlay()" id="btn-autoplay">
+                ▶️ Lecture automatique
+            </button>
+        </div>
+    </header>
+
+    <!-- ENONCE -->
+    <div class="enonce-banner">
+        <strong>Énoncé du problème :</strong> « Pour un anniversaire, on a acheté <strong>51 bouteilles de jus de fruit</strong>.<br>
+        Avant la première danse, on en a bu <strong>3/17</strong>. Avant la deuxième, <strong>un tiers (1/3)</strong> de bouteilles.<br>
+        Combien en a-t-on bu à la première danse ? À la deuxième ? Combien reste-t-il de bouteilles ? »
+    </div>
+
+    <!-- TOOLBAR NAVIGATION -->
+    <div class="controls-toolbar">
+        <div class="step-indicators">
+            <div class="step-pill active" id="pill-0" onclick="setStep(0)">0. Énoncé (51 bouteilles)</div>
+            <div class="step-pill" id="pill-1" onclick="setStep(1)">1. 1ère Danse (3/17 = 9)</div>
+            <div class="step-pill" id="pill-2" onclick="setStep(2)">2. 2ème Danse (1/3 = 17)</div>
+            <div class="step-pill" id="pill-3" onclick="setStep(3)">3. Bouteilles restantes (25)</div>
+            <div class="step-pill" id="pill-4" onclick="setStep(4)">4. Défi : Dénominateur 51</div>
+        </div>
+
+        <div class="nav-buttons">
+            <button class="btn-action btn-prev" id="btn-prev" onclick="prevStep()" disabled>◀ Précédent</button>
+            <button class="btn-action btn-next" id="btn-next" onclick="nextStep()">Étape suivante ▶</button>
+            <button class="btn-action btn-reset" onclick="setStep(0)">🔄 Réinitialiser</button>
+        </div>
+    </div>
+
+    <!-- MAIN WORKSPACE -->
+    <div class="workspace">
+        <!-- LEFT: CRATE OF 51 BOTTLES -->
+        <div class="panel">
+            <div class="panel-title">
+                <span>📦 La Caisse de 51 Bouteilles de Jus</span>
+                <span id="crate-status-badge" style="font-size: 0.85rem; font-weight: 700; color: #64748B;">51 bouteilles</span>
+            </div>
+            <div class="panel-sub">17 colonnes × 3 rangées = 51 bouteilles (1 colonne = 3 bouteilles = 1/17)</div>
+
+            <div class="crate-box">
+                <div class="crate-label-top">
+                    <span>▲ 17 colonnes de 3 bouteilles</span>
+                    <span>1 ligne entière = 17 bouteilles (1/3) ▶</span>
+                </div>
+
+                <div class="bottles-grid" id="bottles-grid">
+                    <!-- 51 bottles generated via JS: 17 cols x 3 rows -->
+                </div>
+
+                <!-- 17 columns markers -->
+                <div class="col-summary-grid" id="col-markers">
+                    <!-- 17 col labels generated via JS -->
+                </div>
+            </div>
+
+            <!-- Legends -->
+            <div class="legend-grid">
+                <div class="legend-item" id="leg-d1" style="opacity: 0.35;">
+                    <div class="legend-left">
+                        <div class="legend-color" style="background: var(--d1-color);"></div>
+                        <div><strong>1ère Danse (3/17) :</strong> 3 colonnes de 3 bouteilles</div>
+                    </div>
+                    <div class="legend-val" id="val-d1" style="color: var(--d1-color);">-</div>
+                </div>
+
+                <div class="legend-item" id="leg-d2" style="opacity: 0.35;">
+                    <div class="legend-left">
+                        <div class="legend-color" style="background: var(--d2-color);"></div>
+                        <div><strong>2ème Danse (1/3) :</strong> 1 rangée de 17 bouteilles</div>
+                    </div>
+                    <div class="legend-val" id="val-d2" style="color: var(--d2-color);">-</div>
+                </div>
+
+                <div class="legend-item" id="leg-reste" style="opacity: 0.35;">
+                    <div class="legend-left">
+                        <div class="legend-color" style="background: var(--reste-color);"></div>
+                        <div><strong>Bouteilles restantes :</strong> pour la suite de la fête</div>
+                    </div>
+                    <div class="legend-val" id="val-reste" style="color: var(--reste-color);">-</div>
+                </div>
+
+                <div class="legend-item" style="background: #F5F3FF; border-color: #DDD6FE;">
+                    <div class="legend-left">
+                        <div class="legend-color" style="background: var(--party-purple);"></div>
+                        <div><strong>Stock total initial acheté :</strong></div>
+                    </div>
+                    <div class="legend-val" style="color: var(--party-purple);">51 bouteilles</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- RIGHT: SINGAPORE BAR MODEL & EXPLANATIONS -->
+        <div class="right-column">
+            <!-- Modèle en Barres de Singapour -->
+            <div class="bars-container">
+                <div class="panel-title" style="margin-bottom: 12px;">
+                    <span>📊 Modèle en Barres (Bandes Fractionnaires)</span>
+                </div>
+
+                <!-- Barre Etape 0 : Le tout 51 -->
+                <div id="bar-view-0" class="bar-view">
+                    <div class="bar-label">
+                        <span>Stock complet acheté :</span>
+                        <span><strong>51 bouteilles</strong></span>
+                    </div>
+                    <div class="fraction-bar">
+                        <div class="bar-segment neutral" style="width: 100%;">
+                            51 bouteilles (Le tout)
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Barre Etape 1 : Partage en dix-septièmes (51 / 17 = 3) -->
+                <div id="bar-view-1" class="bar-view" style="display: none;">
+                    <div class="bar-label">
+                        <span>Partage en 17 parts égales (51 ÷ 17 = 3) :</span>
+                        <span style="color: var(--d1-color);"><strong>3/17 = 9 bouteilles</strong></span>
+                    </div>
+                    <div class="fraction-bar">
+                        <div class="bar-segment d1" style="width: 5.88%;">3</div>
+                        <div class="bar-segment d1" style="width: 5.88%;">3</div>
+                        <div class="bar-segment d1" style="width: 5.88%;">3</div>
+                        <!-- 14 remaining parts in grey -->
+                        <div class="bar-segment empty" style="width: 82.35%;">
+                            14 autres parts de 3 bouteilles (42 bouteilles)
+                        </div>
+                    </div>
+                    <div style="font-size: 0.95rem; font-weight: 800; color: var(--d1-color); text-align: left; margin-top: -10px; margin-bottom: 12px;">
+                        ▲ 3 parts de 3 = 9 bouteilles bues à la 1ère danse
+                    </div>
+                </div>
+
+                <!-- Barre Etape 2 : Partage en tiers (51 / 3 = 17) -->
+                <div id="bar-view-2" class="bar-view" style="display: none;">
+                    <div class="bar-label">
+                        <span>Partage en 3 parts égales (51 ÷ 3 = 17) :</span>
+                        <span style="color: var(--d2-color);"><strong>1/3 = 17 bouteilles</strong></span>
+                    </div>
+                    <div class="fraction-bar">
+                        <div class="bar-segment d2" style="width: 33.33%;">
+                            17 <span class="sub-txt">1/3 (2e danse)</span>
+                        </div>
+                        <div class="bar-segment empty" style="width: 33.33%;">
+                            17 <span class="sub-txt">1/3</span>
+                        </div>
+                        <div class="bar-segment empty" style="width: 33.33%;">
+                            17 <span class="sub-txt">1/3</span>
+                        </div>
+                    </div>
+                    <div style="font-size: 0.95rem; font-weight: 800; color: var(--d2-color); text-align: left; margin-top: -10px; margin-bottom: 12px;">
+                        ▲ 1 part sur 3 = 17 bouteilles bues à la 2e danse
+                    </div>
+                </div>
+
+                <!-- Barre Etape 3 & 4 : Assemblage Bilan -->
+                <div id="bar-view-3" class="bar-view" style="display: none;">
+                    <div class="bar-label">
+                        <span>Bilan : 1ère Danse (9) + 2ème Danse (17) + Reste (25)</span>
+                        <span><strong>Total : 51 bouteilles</strong></span>
+                    </div>
+                    <div class="fraction-bar">
+                        <div class="bar-segment d1" style="width: 17.65%;">
+                            9
+                            <span class="sub-txt">1ère (3/17)</span>
+                        </div>
+                        <div class="bar-segment d2" style="width: 33.33%;">
+                            17
+                            <span class="sub-txt">2ème (1/3)</span>
+                        </div>
+                        <div class="bar-segment reste" style="width: 49.02%;">
+                            25 bouteilles restantes
+                            <span class="sub-txt">Reste (25/51)</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- EXPLANATION CARD (Dynamique) -->
+            <div id="explanation-container">
+                <!-- Rempli par JavaScript -->
+            </div>
+        </div>
+    </div>
+
+    <!-- TEACHER PEDAGOGICAL GUIDE -->
+    <div class="teacher-section">
+        <div class="teacher-header">
+            <span>🧑‍🏫 Guide Didactique Enseignant (CM2 • Fractions Opérateurs)</span>
+        </div>
+        <div class="teacher-grid">
+            <div class="teacher-card">
+                <h4>🎯 Compétences du Cycle 3</h4>
+                <p>• Prendre une fraction d'une quantité avec des <strong>dénominateurs inhabituels (17)</strong>.<br>
+                • Résoudre un problème multiplicatif et soustractif à <strong>trois questions successives</strong>.<br>
+                • Découvrir la <strong>commutativité des facteurs</strong> : $51 = 3 	imes 17$, donc $rac{1}{17}$ vaut 3 et $rac{1}{3}$ vaut 17 !</p>
+            </div>
+            <div class="teacher-card">
+                <h4>💡 La puissance visuelle de la grille 17 × 3</h4>
+                <p>La grille de 17 colonnes de 3 bouteilles permet d'illustrer les deux fractions simultanément sans changer de dessin :<br>
+                • <strong>Les dix-septièmes</strong> se voient en <em>colonnes verticales</em> : 1 colonne = 3 bouteilles = $rac{1}{17}$.<br>
+                • <strong>Les tiers</strong> se voient en <em>lignes horizontales</em> : 1 ligne = 17 bouteilles = $rac{1}{3}$.</p>
+            </div>
+            <div class="teacher-card">
+                <h4>⚠️ Obstacles didactiques fréquents</h4>
+                <p>• <em>Peur du dénominateur 17 :</em> Les élèves pensent souvent que 51 n'est pas divisible par 17 car 17 est un nombre premier. La table de 17 ($17, 34, 51$) débloque immédiatement la situation.<br>
+                • <em>Calcul du reste :</em> Bien faire expliciter la somme intermédiaire des consommations ($9 + 17 = 26$) avant la soustraction ($51 - 26 = 25$).</p>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    // 51 bottles: 3 rows of 17 columns
+    // We order bottles by columns (Col 1: bottle 1,2,3; Col 2: 4,5,6...) to make 3/17 visually 3 full columns!
+    const gridEl = document.getElementById('bottles-grid');
+    const colMarkersEl = document.getElementById('col-markers');
+
+    // Create 17 column markers
+    for (let c = 1; c <= 17; c++) {
+        const tag = document.createElement('div');
+        tag.className = 'col-tag';
+        tag.id = `col-tag-${c}`;
+        tag.textContent = `C${c}`;
+        tag.title = `Colonne ${c} (3 bouteilles = 1/17)`;
+        colMarkersEl.appendChild(tag);
+    }
+
+    // Array of 51 bottles in row-major order (3 rows x 17 cols)
+    // Row 0: bottles (0*17 + c)
+    // To make columns 1, 2, 3 correspond to the 9 bottles of Dance 1:
+    // In row 0, col 0,1,2 -> 3 bottles
+    // In row 1, col 0,1,2 -> 3 bottles
+    // In row 2, col 0,1,2 -> 3 bottles
+    // That's 9 bottles in the first 3 columns!
+    
+    // Distribution:
+    // - Dance 1 (9 bottles): Columns 1, 2, 3 (all 3 rows) -> 3 cols * 3 rows = 9 bottles!
+    // - Dance 2 (17 bottles): Row 1 (Cols 4 to 17 = 14 bottles) + Row 2 (Cols 4 to 6 = 3 bottles) -> 14 + 3 = 17 bottles!
+    // - Rest (25 bottles): Row 2 (Cols 7 to 17 = 11 bottles) + Row 3 (Cols 4 to 17 = 14 bottles) -> 11 + 14 = 25 bottles!
+    // Total: 9 + 17 + 25 = 51 bottles!
+
+    let bottleData = [];
+    let bIndex = 1;
+
+    for (let r = 0; r < 3; r++) {
+        for (let c = 0; c < 17; c++) {
+            let cat = 'reste'; // default
+            if (c < 3) {
+                cat = 'd1'; // First 3 columns = 9 bottles for Danse 1
+            } else {
+                // We need 17 bottles for Danse 2 from the remaining 42 bottles
+                // Let's assign the first 17 available
+                let availIndex = (r === 0 ? (c - 3) : (r === 1 ? (14 + c - 3) : (28 + c - 3)));
+                if (availIndex < 17) {
+                    cat = 'd2';
+                } else {
+                    cat = 'reste';
+                }
+            }
+
+            const cell = document.createElement('div');
+            cell.className = 'bottle-cell';
+            cell.id = `bottle-${bIndex}`;
+            cell.dataset.cat = cat;
+            cell.dataset.col = c + 1;
+            cell.dataset.row = r + 1;
+            cell.dataset.num = bIndex;
+            cell.title = `Bouteille n°${bIndex} (Rangée ${r+1}, Colonne ${c+1})`;
+            cell.innerHTML = `<span class="icon">🧃</span><span class="num">${bIndex}</span>`;
+            
+            gridEl.appendChild(cell);
+            bIndex++;
+        }
+    }
+
+    let currentStep = 0;
+    let autoPlayInterval = null;
+
+    const explanations = [
+        {
+            title: "Étape 0 : Découverte et compréhension du problème",
+            badgeClass: "step-0",
+            content: `
+                <p>Pour la fête d'anniversaire, les parents ont acheté <strong>51 bouteilles de jus de fruit</strong>.</p>
+                <div class="question-classe">
+                    🗣️ <strong>Questions à poser aux élèves :</strong><br>
+                    • « Quel est le stock de départ ? » (51 bouteilles)<br>
+                    • « À quels moments boit-on du jus ? » (Avant la 1ère danse, puis avant la 2ème danse)<br>
+                    • « Les deux fractions ont-elles le même dénominateur ? » (Non : 17 et 3).
+                </div>
+                <div class="rule-cm2">
+                    💡 <strong>Observation clé :</strong> Remarquez que $51 = 3 \times 17$ ! Le nombre 51 se partage donc très facilement en 17 parts égales, et aussi en 3 parts égales !
+                </div>
+                <p>👉 Cliquez sur <strong>'Étape suivante'</strong> pour calculer la consommation de la 1ère danse.</p>
+            `
+        },
+        {
+            title: "Étape 1 : Avant la 1ère Danse (Calculer les 3/17)",
+            badgeClass: "step-1",
+            content: `
+                <div class="rule-cm2">
+                    💡 <strong>Règle CM2 :</strong> Pour prendre les $\frac{3}{17}$ d'une quantité, on <strong>partage en 17 parts égales</strong> et on en <strong>prend 3</strong>.
+                </div>
+                <p><strong>1️⃣ Valeur d'un dix-septième (1/17) :</strong></p>
+                <div class="math-box d1-box">51 ÷ 17 = 3 bouteilles par part</div>
+                <p><strong>2️⃣ Valeur de trois dix-septièmes (3/17) :</strong></p>
+                <div class="math-box d1-box">3 × 3 = 9 bouteilles bues</div>
+                <p>Avant la première danse, les invités ont bu <strong>9 bouteilles</strong>.</p>
+                <div class="question-classe">
+                    👀 <strong>Regardez la caisse :</strong> Chaque colonne contient 3 bouteilles. On prend 3 colonnes entières : $3 \times 3 = \mathbf{9\text{ bouteilles orange}}$ !
+                </div>
+            `
+        },
+        {
+            title: "Étape 2 : Avant la 2ème Danse (Calculer le tiers = 1/3)",
+            badgeClass: "step-2",
+            content: `
+                <div class="rule-cm2">
+                    💡 <strong>Règle CM2 :</strong> « Prendre le tiers », c'est <strong>partager la quantité en 3 parts égales</strong>.
+                </div>
+                <p><strong>Opération :</strong></p>
+                <div class="math-box d2-box">51 ÷ 3 = 17 bouteilles bues</div>
+                <p>Avant la deuxième danse, les invités ont bu <strong>17 bouteilles</strong>.</p>
+                <div class="question-classe">
+                    👀 <strong>Regardez la caisse :</strong> 17 bouteilles s'allument en rose framboise. Remarquez que comme la caisse compte 17 colonnes, 17 bouteilles correspondent exactement à <strong>1 rangée horizontale complète</strong> (1 rangée sur 3 = 1/3) !
+                </div>
+            `
+        },
+        {
+            title: "Étape 3 : Combien reste-t-il de bouteilles ?",
+            badgeClass: "step-3",
+            content: `
+                <div class="rule-cm2">
+                    💡 <strong>Règle CM2 :</strong> Pour trouver le reste, on additionne d'abord les bouteilles bues, puis on soustrait du stock initial.
+                </div>
+                <p><strong>1️⃣ Bouteilles déjà bues (1ère + 2ème danse) :</strong></p>
+                <div class="math-box">9 (1ère danse) + 17 (2ème danse) = 26 bouteilles bues</div>
+                <p><strong>2️⃣ Calcul des bouteilles restantes :</strong></p>
+                <div class="math-box reste-box">51 (total) - 26 (bues) = 25 bouteilles restantes</div>
+                <p>Il reste <strong>25 bouteilles de jus</strong> pour le reste de la fête.</p>
+                <div class="question-classe">
+                    ✅ <strong>Vérification globale :</strong> $9 + 17 + 25 = \mathbf{51\text{ bouteilles}}$. Toutes les bouteilles sont comptabilisées !
+                </div>
+            `
+        },
+        {
+            title: "Étape 4 (Défi CM2) : La fraction magique sur 51",
+            badgeClass: "step-4",
+            content: `
+                <div class="rule-cm2">
+                    💡 <strong>Le secret des fractions :</strong> On cherche un dénominateur commun entre 17 et 3 : $17 \times 3 = \mathbf{51}$ !
+                </div>
+                <p>Convertissons chaque consommation en fractions sur 51 :</p>
+                <div class="math-box">
+                    • 1ère Danse : $\frac{3}{17} = \frac{3 \times 3}{17 \times 3} = \mathbf{\frac{9}{51}}$<br>
+                    • 2ème Danse : $\frac{1}{3} = \frac{1 \times 17}{3 \times 17} = \mathbf{\frac{17}{51}}$<br>
+                    • Total bu : $\frac{9}{51} + \frac{17}{51} = \mathbf{\frac{26}{51}}$
+                </div>
+                <p>La totalité des bouteilles représente $\frac{51}{51}$. La fraction restante est :</p>
+                <div class="math-box reste-box">
+                    \frac{51}{51} - \frac{26}{51} = \mathbf{\frac{25}{51}\text{ des bouteilles}}
+                </div>
+                <div class="question-classe">
+                    🎉 <strong>Preuve immédiate :</strong> Comme il y a 51 bouteilles au total, chaque cinquante-et-unième ($\frac{1}{51}$) vaut exactement <strong>1 bouteille</strong> ! Donc $\frac{25}{51}$ représentent directement <strong>25 bouteilles</strong> !
+                </div>
+            `
+        }
+    ];
+
+    function setStep(step) {
+        currentStep = step;
+
+        // Update pills
+        for (let i = 0; i <= 4; i++) {
+            const p = document.getElementById(`pill-${i}`);
+            p.className = 'step-pill' + (i === step ? ' active' : (i < step ? ' completed' : ''));
+        }
+
+        // Nav buttons
+        document.getElementById('btn-prev').disabled = (step === 0);
+        document.getElementById('btn-next').disabled = (step === 4);
+
+        // Update Bottles in crate
+        const bottles = document.querySelectorAll('.bottle-cell');
+        bottles.forEach(b => {
+            const cat = b.dataset.cat;
+            b.className = 'bottle-cell';
+            
+            if (step === 0) {
+                // All neutral
+            } else if (step === 1) {
+                // Danse 1 (9 bottles)
+                if (cat === 'd1') b.classList.add('d1');
+            } else if (step === 2) {
+                // Danse 1 + Danse 2
+                if (cat === 'd1') b.classList.add('d1');
+                if (cat === 'd2') b.classList.add('d2');
+            } else if (step >= 3) {
+                // All filled
+                if (cat === 'd1') b.classList.add('d1');
+                if (cat === 'd2') b.classList.add('d2');
+                if (cat === 'reste') b.classList.add('reste');
+            }
+        });
+
+        // Update column tags (cols 1, 2, 3 active for d1)
+        for (let c = 1; c <= 17; c++) {
+            const tag = document.getElementById(`col-tag-${c}`);
+            if (step >= 1 && c <= 3) {
+                tag.className = 'col-tag active-d1';
+            } else {
+                tag.className = 'col-tag';
+            }
+        }
+
+        // Update Legends
+        const legD1 = document.getElementById('leg-d1');
+        const legD2 = document.getElementById('leg-d2');
+        const legReste = document.getElementById('leg-reste');
+        const valD1 = document.getElementById('val-d1');
+        const valD2 = document.getElementById('val-d2');
+        const valReste = document.getElementById('val-reste');
+
+        if (step >= 1) {
+            legD1.style.opacity = '1';
+            valD1.textContent = '9 bouteilles';
+        } else {
+            legD1.style.opacity = '0.35';
+            valD1.textContent = '-';
+        }
+
+        if (step >= 2) {
+            legD2.style.opacity = '1';
+            valD2.textContent = '17 bouteilles';
+        } else {
+            legD2.style.opacity = '0.35';
+            valD2.textContent = '-';
+        }
+
+        if (step >= 3) {
+            legReste.style.opacity = '1';
+            valReste.textContent = '25 bouteilles';
+        } else {
+            legReste.style.opacity = '0.35';
+            valReste.textContent = '-';
+        }
+
+        // Update Bar Models
+        document.getElementById('bar-view-0').style.display = (step === 0) ? 'block' : 'none';
+        document.getElementById('bar-view-1').style.display = (step === 1) ? 'block' : 'none';
+        document.getElementById('bar-view-2').style.display = (step === 2) ? 'block' : 'none';
+        document.getElementById('bar-view-3').style.display = (step >= 3) ? 'block' : 'none';
+
+        // Update Status Badge
+        const statusBadge = document.getElementById('crate-status-badge');
+        if (step === 0) statusBadge.textContent = '51 bouteilles au total';
+        else if (step === 1) statusBadge.textContent = '9 bues (1ère danse)';
+        else if (step === 2) statusBadge.textContent = '9 + 17 = 26 bues au total';
+        else statusBadge.textContent = '26 bues + 25 restantes = 51';
+
+        // Update Explanation Card
+        const expl = explanations[step];
+        document.getElementById('explanation-container').innerHTML = `
+            <div class="card-explanation ${expl.badgeClass}">
+                <h3>${expl.title}</h3>
+                ${expl.content}
+            </div>
+        `;
+    }
+
+    function nextStep() {
+        if (currentStep < 4) setStep(currentStep + 1);
+    }
+
+    function prevStep() {
+        if (currentStep > 0) setStep(currentStep - 1);
+    }
+
+    function toggleAutoPlay() {
+        const btn = document.getElementById('btn-autoplay');
+        if (autoPlayInterval) {
+            clearInterval(autoPlayInterval);
+            autoPlayInterval = null;
+            btn.textContent = '▶️ Lecture automatique';
+        } else {
+            btn.textContent = '⏸️ Pause';
+            autoPlayInterval = setInterval(() => {
+                if (currentStep < 4) {
+                    nextStep();
+                } else {
+                    setStep(0);
+                }
+            }, 3800);
+        }
+    }
+
+    // Init
+    setStep(0);
+</script>
+
+</body>
+</html>

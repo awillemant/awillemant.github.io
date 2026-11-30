@@ -1,0 +1,1101 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>La Salle de Cinéma - Fractions CM2 (Visualisation Interactive)</title>
+    <style>
+        :root {
+            --cinema-blue: #1A365D;
+            --cinema-dark: #0F172A;
+            --gold: #F59E0B;
+            --gold-light: #FEF3C7;
+            --occupied-color: #E11D48; /* Rouge fauteuil de cinéma */
+            --occupied-bg: #FFE4E6;
+            --occupied-border: #BE123C;
+            --free-color: #0D9488;     /* Vert d'eau / Turquoise pour les places libres */
+            --free-bg: #CCFBF1;
+            --free-border: #0F766E;
+            --empty-seat: #E2E8F0;
+            --empty-seat-border: #94A3B8;
+            --text-dark: #1E293B;
+            --primary: #2563EB;
+            --success: #16A34A;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+        }
+
+        body {
+            background: #F1F5F9;
+            color: var(--text-dark);
+            padding: 16px;
+            min-height: 100vh;
+        }
+
+        .container {
+            max-width: 1450px;
+            margin: 0 auto;
+            background: #FFFFFF;
+            border-radius: 20px;
+            box-shadow: 0 12px 36px rgba(15, 23, 42, 0.1);
+            overflow: hidden;
+            border: 1px solid #E2E8F0;
+        }
+
+        /* HEADER */
+        header {
+            background: linear-gradient(135deg, #0F172A 0%, #1E293B 100%);
+            color: white;
+            padding: 24px 32px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 16px;
+            border-bottom: 3px solid var(--gold);
+        }
+
+        header h1 {
+            font-size: 1.85rem;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            font-weight: 800;
+        }
+
+        .badge-cycle {
+            background: var(--gold);
+            color: #0F172A;
+            font-size: 0.85rem;
+            font-weight: 800;
+            padding: 4px 12px;
+            border-radius: 20px;
+            text-transform: uppercase;
+        }
+
+        .header-controls {
+            display: flex;
+            gap: 12px;
+            align-items: center;
+        }
+
+        .btn-header {
+            background: rgba(255, 255, 255, 0.12);
+            color: white;
+            border: 1px solid rgba(255, 255, 255, 0.25);
+            padding: 9px 18px;
+            border-radius: 10px;
+            font-weight: 600;
+            cursor: pointer;
+            text-decoration: none;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            transition: all 0.2s;
+            font-size: 0.95rem;
+        }
+
+        .btn-header:hover {
+            background: rgba(255, 255, 255, 0.25);
+            transform: translateY(-1px);
+        }
+
+        /* BANNER ENONCE */
+        .enonce-banner {
+            background: #EFF6FF;
+            border-left: 6px solid var(--primary);
+            padding: 18px 26px;
+            margin: 20px 32px 10px;
+            border-radius: 10px;
+            font-size: 1.25rem;
+            line-height: 1.5;
+            color: #1E3A8A;
+            box-shadow: 0 2px 6px rgba(37, 99, 235, 0.05);
+        }
+
+        .enonce-banner strong {
+            color: #1D4ED8;
+            font-weight: 800;
+        }
+
+        /* TOOLBAR NAVIGATION */
+        .controls-toolbar {
+            background: #FFFFFF;
+            padding: 16px 32px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 16px;
+            border-bottom: 2px solid #E2E8F0;
+        }
+
+        .step-indicators {
+            display: flex;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+
+        .step-pill {
+            padding: 8px 18px;
+            border-radius: 25px;
+            font-weight: 700;
+            font-size: 0.95rem;
+            cursor: pointer;
+            border: 2px solid #CBD5E1;
+            background: #F8FAFC;
+            color: #64748B;
+            transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        .step-pill.active {
+            background: var(--primary);
+            color: white;
+            border-color: var(--primary);
+            transform: scale(1.04);
+            box-shadow: 0 4px 12px rgba(37, 99, 235, 0.25);
+        }
+
+        .step-pill.completed {
+            background: #E2E8F0;
+            color: #334155;
+            border-color: #CBD5E1;
+        }
+
+        .nav-buttons {
+            display: flex;
+            gap: 12px;
+        }
+
+        .btn-action {
+            padding: 11px 24px;
+            border-radius: 10px;
+            font-size: 1.05rem;
+            font-weight: 700;
+            border: none;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            transition: all 0.2s;
+        }
+
+        .btn-prev {
+            background: #E2E8F0;
+            color: #475569;
+        }
+        .btn-prev:hover:not(:disabled) {
+            background: #CBD5E1;
+        }
+        .btn-prev:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        .btn-next {
+            background: var(--success);
+            color: white;
+            box-shadow: 0 4px 14px rgba(22, 163, 74, 0.3);
+        }
+        .btn-next:hover:not(:disabled) {
+            background: #15803D;
+            transform: translateY(-1px);
+        }
+        .btn-next:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        .btn-reset {
+            background: #F1F5F9;
+            color: #64748B;
+        }
+        .btn-reset:hover {
+            background: #E2E8F0;
+        }
+
+        /* MAIN WORKSPACE */
+        .workspace {
+            display: grid;
+            grid-template-columns: 560px 1fr;
+            gap: 28px;
+            padding: 24px 32px;
+        }
+
+        @media (max-width: 1150px) {
+            .workspace {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .panel {
+            background: #FFFFFF;
+            border: 1px solid #E2E8F0;
+            border-radius: 16px;
+            padding: 22px;
+            box-shadow: 0 4px 16px rgba(0, 0, 0, 0.03);
+        }
+
+        .panel-title {
+            font-size: 1.25rem;
+            font-weight: 800;
+            color: var(--cinema-blue);
+            margin-bottom: 6px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .panel-sub {
+            font-size: 0.95rem;
+            color: #64748B;
+            margin-bottom: 16px;
+        }
+
+        /* CINEMA SCREEN & SEATS */
+        .cinema-room {
+            background: #0F172A;
+            border-radius: 14px;
+            padding: 16px 14px;
+            color: white;
+            box-shadow: inset 0 4px 20px rgba(0, 0, 0, 0.5);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        .cinema-screen {
+            width: 85%;
+            height: 18px;
+            background: linear-gradient(180deg, #FFFFFF 0%, #94A3B8 100%);
+            border-radius: 20px 20px 4px 4px;
+            margin-bottom: 16px;
+            box-shadow: 0 0 25px rgba(255, 255, 255, 0.55);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.65rem;
+            font-weight: 800;
+            color: #0F172A;
+            letter-spacing: 3px;
+            text-transform: uppercase;
+        }
+
+        /* Grid of 16 rows x 20 cols = 320 seats */
+        .cinema-grid {
+            display: grid;
+            grid-template-columns: repeat(20, 1fr);
+            gap: 3px;
+            width: 100%;
+            margin-bottom: 14px;
+        }
+
+        .seat {
+            aspect-ratio: 1;
+            background: #334155;
+            border: 1px solid #475569;
+            border-radius: 3px;
+            cursor: pointer;
+            transition: all 0.25s ease;
+            position: relative;
+        }
+
+        .seat:hover {
+            transform: scale(1.4);
+            z-index: 10;
+            box-shadow: 0 0 8px white;
+        }
+
+        /* Quarters visual division: 4 rows per quarter (16 rows total) */
+        .seat.quarter-1 { /* Rows 1-4 */ }
+        .seat.quarter-2 { /* Rows 5-8 */ }
+        .seat.quarter-3 { /* Rows 9-12 */ }
+        .seat.quarter-4 { /* Rows 13-16 */ }
+
+        .seat.occupied {
+            background: var(--occupied-color);
+            border-color: #FDA4AF;
+            box-shadow: 0 0 3px rgba(225, 29, 72, 0.6);
+        }
+
+        .seat.free {
+            background: var(--free-color);
+            border-color: #5EEAD4;
+            box-shadow: 0 0 3px rgba(13, 148, 136, 0.6);
+        }
+
+        .quarter-divider {
+            grid-column: span 20;
+            height: 4px;
+            background: rgba(255, 255, 255, 0.15);
+            margin: 2px 0;
+            border-radius: 2px;
+        }
+
+        /* SEAT BLOCKS (Quartiers) */
+        .quarters-summary {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 8px;
+            width: 100%;
+            margin-top: 8px;
+        }
+
+        .quarter-box {
+            background: rgba(255, 255, 255, 0.06);
+            border: 1px solid rgba(255, 255, 255, 0.15);
+            border-radius: 8px;
+            padding: 8px;
+            text-align: center;
+            font-size: 0.8rem;
+            transition: all 0.3s;
+        }
+
+        .quarter-box.active-occupied {
+            background: rgba(225, 29, 72, 0.25);
+            border-color: var(--occupied-color);
+            color: #FECDD3;
+        }
+
+        .quarter-box.active-free {
+            background: rgba(13, 148, 136, 0.25);
+            border-color: var(--free-color);
+            color: #99F6E4;
+        }
+
+        .quarter-box .q-title {
+            font-weight: 800;
+            margin-bottom: 2px;
+        }
+
+        .quarter-box .q-count {
+            font-size: 0.95rem;
+            font-weight: 800;
+        }
+
+        /* LEGENDS */
+        .legend-grid {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            margin-top: 18px;
+            font-size: 1rem;
+        }
+
+        .legend-item {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 10px 14px;
+            border-radius: 8px;
+            background: #F8FAFC;
+            border: 1px solid #E2E8F0;
+            transition: all 0.3s;
+        }
+
+        .legend-left {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .legend-color {
+            width: 22px;
+            height: 22px;
+            border-radius: 6px;
+        }
+
+        .legend-val {
+            font-weight: 800;
+            font-size: 1.1rem;
+        }
+
+        /* RIGHT SIDE: BAR MODELS & EXPLANATIONS */
+        .right-column {
+            display: flex;
+            flex-direction: column;
+            gap: 22px;
+        }
+
+        .bars-container {
+            background: #F8FAFC;
+            border: 1px solid #E2E8F0;
+            border-radius: 16px;
+            padding: 20px;
+        }
+
+        .bar-label {
+            font-weight: 700;
+            font-size: 1rem;
+            color: #334155;
+            margin-bottom: 8px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .fraction-bar {
+            height: 52px;
+            display: flex;
+            border-radius: 10px;
+            overflow: hidden;
+            box-shadow: inset 0 2px 6px rgba(0,0,0,0.06);
+            border: 2px solid #CBD5E1;
+            margin-bottom: 18px;
+            background: #E2E8F0;
+        }
+
+        .bar-segment {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            font-weight: 800;
+            font-size: 1.05rem;
+            color: white;
+            transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+            position: relative;
+            text-shadow: 0 1px 2px rgba(0,0,0,0.3);
+        }
+
+        .bar-segment .sub-txt {
+            font-size: 0.75rem;
+            font-weight: 600;
+            opacity: 0.9;
+        }
+
+        .bar-segment.neutral {
+            background: #64748B;
+        }
+
+        .bar-segment.quarter-neutral {
+            background: #94A3B8;
+            border-right: 2px dashed rgba(255,255,255,0.4);
+        }
+
+        .bar-segment.occupied {
+            background: var(--occupied-color);
+            border-right: 2px solid rgba(255,255,255,0.4);
+        }
+
+        .bar-segment.free {
+            background: var(--free-color);
+        }
+
+        .bar-segment.empty {
+            background: #E2E8F0;
+            color: #94A3B8;
+            text-shadow: none;
+            border-right: 2px dashed #CBD5E1;
+        }
+
+        /* EXPLANATION CARDS */
+        .card-explanation {
+            background: #FFFFFF;
+            border-radius: 16px;
+            border-left: 8px solid var(--primary);
+            padding: 24px;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.04);
+            border-top: 1px solid #E2E8F0;
+            border-right: 1px solid #E2E8F0;
+            border-bottom: 1px solid #E2E8F0;
+        }
+
+        .card-explanation.step-0 { border-left-color: var(--primary); }
+        .card-explanation.step-1 { border-left-color: #6366F1; }
+        .card-explanation.step-2 { border-left-color: var(--occupied-color); }
+        .card-explanation.step-3 { border-left-color: var(--free-color); }
+        .card-explanation.step-4 { border-left-color: var(--gold); }
+
+        .card-explanation h3 {
+            font-size: 1.4rem;
+            margin-bottom: 14px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            color: #0F172A;
+        }
+
+        .card-explanation p {
+            font-size: 1.12rem;
+            line-height: 1.65;
+            margin-bottom: 14px;
+            color: #334155;
+        }
+
+        .math-box {
+            background: #F8FAFC;
+            border-radius: 10px;
+            padding: 14px 20px;
+            font-size: 1.35rem;
+            font-weight: 800;
+            color: #0F172A;
+            display: inline-block;
+            margin: 8px 0;
+            border: 2px solid #E2E8F0;
+            box-shadow: 0 2px 6px rgba(0,0,0,0.02);
+        }
+
+        .math-box.highlight-red {
+            border-color: #FECDD3;
+            background: #FFF1F2;
+            color: var(--occupied-color);
+        }
+
+        .math-box.highlight-green {
+            border-color: #CCFBF1;
+            background: #F0FDFA;
+            color: var(--free-color);
+        }
+
+        .rule-cm2 {
+            background: #FEF3C7;
+            border-left: 5px solid var(--gold);
+            padding: 12px 18px;
+            border-radius: 6px;
+            font-size: 1.1rem;
+            color: #78350F;
+            margin: 14px 0;
+            line-height: 1.5;
+        }
+
+        .question-classe {
+            background: #EFF6FF;
+            border-left: 5px solid #3B82F6;
+            padding: 12px 18px;
+            border-radius: 6px;
+            font-size: 1.1rem;
+            color: #1E40AF;
+            margin: 14px 0;
+            font-style: italic;
+            line-height: 1.5;
+        }
+
+        /* TEACHER SECTION */
+        .teacher-section {
+            background: #F8FAFC;
+            border-top: 2px solid #E2E8F0;
+            padding: 26px 32px;
+        }
+
+        .teacher-header {
+            font-size: 1.3rem;
+            font-weight: 800;
+            color: #0F172A;
+            margin-bottom: 16px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .teacher-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+            gap: 20px;
+            font-size: 0.95rem;
+            line-height: 1.55;
+            color: #475569;
+        }
+
+        .teacher-card {
+            background: white;
+            padding: 20px;
+            border-radius: 12px;
+            border: 1px solid #E2E8F0;
+            box-shadow: 0 2px 6px rgba(0,0,0,0.02);
+        }
+
+        .teacher-card h4 {
+            color: #1E293B;
+            margin-bottom: 10px;
+            font-size: 1.05rem;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .badge-step {
+            display: inline-block;
+            background: #E2E8F0;
+            color: #334155;
+            font-size: 0.8rem;
+            padding: 2px 8px;
+            border-radius: 12px;
+            font-weight: 700;
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <!-- HEADER -->
+    <header>
+        <div>
+            <h1>🎬 La Salle de Cinéma <span class="badge-cycle">CM2 • Résolution Graphique & Fractions</span></h1>
+        </div>
+        <div class="header-controls">
+            <button class="btn-header" onclick="window.print()">
+                🖨️ Imprimer la fiche
+            </button>
+            <button class="btn-header" onclick="toggleAutoPlay()" id="btn-autoplay">
+                ▶️ Lecture automatique
+            </button>
+        </div>
+    </header>
+
+    <!-- ENONCE -->
+    <div class="enonce-banner">
+        <strong>Énoncé du problème :</strong> « Une salle de cinéma de <strong>320 places</strong> est remplie aux <strong>3/4</strong>.<br>
+        Combien y a-t-il de <strong>places occupées</strong> et de <strong>places libres</strong> ? »
+    </div>
+
+    <!-- TOOLBAR NAVIGATION -->
+    <div class="controls-toolbar">
+        <div class="step-indicators">
+            <div class="step-pill active" id="pill-0" onclick="setStep(0)">0. Énoncé & Tout (320)</div>
+            <div class="step-pill" id="pill-1" onclick="setStep(1)">1. Partage en 4 (1/4 = 80)</div>
+            <div class="step-pill" id="pill-2" onclick="setStep(2)">2. Places occupées (3/4 = 240)</div>
+            <div class="step-pill" id="pill-3" onclick="setStep(3)">3. Places libres (1/4 = 80)</div>
+            <div class="step-pill" id="pill-4" onclick="setStep(4)">4. Astuce CM2 : Demi du demi</div>
+        </div>
+
+        <div class="nav-buttons">
+            <button class="btn-action btn-prev" id="btn-prev" onclick="prevStep()" disabled>◀ Précédent</button>
+            <button class="btn-action btn-next" id="btn-next" onclick="nextStep()">Étape suivante ▶</button>
+            <button class="btn-action btn-reset" onclick="setStep(0)">🔄 Réinitialiser</button>
+        </div>
+    </div>
+
+    <!-- MAIN WORKSPACE -->
+    <div class="workspace">
+        <!-- LEFT: CINEMA SEATING PLAN -->
+        <div class="panel">
+            <div class="panel-title">
+                <span>💺 Plan de la Salle (320 Fauteuils)</span>
+                <span id="room-status-badge" style="font-size: 0.85rem; font-weight: 700; color: #64748B;">320 places</span>
+            </div>
+            <div class="panel-sub">16 rangées de 20 fauteuils = 320 places (4 zones de 80 places)</div>
+
+            <div class="cinema-room">
+                <div class="cinema-screen">ÉCRAN DE CINÉMA</div>
+                <div class="cinema-grid" id="cinema-grid">
+                    <!-- 320 seats inserted dynamically via JS -->
+                </div>
+
+                <!-- 4 Quarters summary blocks -->
+                <div class="quarters-summary">
+                    <div class="quarter-box" id="qbox-1">
+                        <div class="q-title">Zone 1 (1/4)</div>
+                        <div class="q-count">80 places</div>
+                    </div>
+                    <div class="quarter-box" id="qbox-2">
+                        <div class="q-title">Zone 2 (1/4)</div>
+                        <div class="q-count">80 places</div>
+                    </div>
+                    <div class="quarter-box" id="qbox-3">
+                        <div class="q-title">Zone 3 (1/4)</div>
+                        <div class="q-count">80 places</div>
+                    </div>
+                    <div class="quarter-box" id="qbox-4">
+                        <div class="q-title">Zone 4 (1/4)</div>
+                        <div class="q-count">80 places</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Legends -->
+            <div class="legend-grid">
+                <div class="legend-item" id="leg-occupied" style="opacity: 0.35;">
+                    <div class="legend-left">
+                        <div class="legend-color" style="background: var(--occupied-color);"></div>
+                        <div><strong>Places occupées (spectateurs 🍿) :</strong> 3/4 de la salle</div>
+                    </div>
+                    <div class="legend-val" id="leg-val-occ" style="color: var(--occupied-color);">-</div>
+                </div>
+
+                <div class="legend-item" id="leg-free" style="opacity: 0.35;">
+                    <div class="legend-left">
+                        <div class="legend-color" style="background: var(--free-color);"></div>
+                        <div><strong>Places libres (fauteuils vides) :</strong> 1/4 restant</div>
+                    </div>
+                    <div class="legend-val" id="leg-val-free" style="color: var(--free-color);">-</div>
+                </div>
+
+                <div class="legend-item" style="background: #EFF6FF; border-color: #BFDBFE;">
+                    <div class="legend-left">
+                        <div class="legend-color" style="background: var(--cinema-blue);"></div>
+                        <div><strong>Capacité totale de la salle :</strong></div>
+                    </div>
+                    <div class="legend-val" style="color: var(--cinema-blue);">320 places</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- RIGHT: BAR MODEL & STEP EXPLANATIONS -->
+        <div class="right-column">
+            <!-- Modèle en Barres de Singapour -->
+            <div class="bars-container">
+                <div class="panel-title" style="margin-bottom: 12px;">
+                    <span>📊 Modèle en Barres (Bande Fractionnaire)</span>
+                </div>
+
+                <!-- Barre Etape 0 : Le tout 320 -->
+                <div id="bar-view-0" class="bar-view">
+                    <div class="bar-label">
+                        <span>Capacité totale de la salle :</span>
+                        <span><strong>320 places</strong></span>
+                    </div>
+                    <div class="fraction-bar">
+                        <div class="bar-segment neutral" style="width: 100%;">
+                            320 places (Le tout)
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Barre Etape 1 : Partage en 4 quarts -->
+                <div id="bar-view-1" class="bar-view" style="display: none;">
+                    <div class="bar-label">
+                        <span>Partage en 4 quarts égaux (320 ÷ 4) :</span>
+                        <span><strong>80 places par quart</strong></span>
+                    </div>
+                    <div class="fraction-bar">
+                        <div class="bar-segment quarter-neutral" style="width: 25%;">
+                            80 <span class="sub-txt">1/4</span>
+                        </div>
+                        <div class="bar-segment quarter-neutral" style="width: 25%;">
+                            80 <span class="sub-txt">1/4</span>
+                        </div>
+                        <div class="bar-segment quarter-neutral" style="width: 25%;">
+                            80 <span class="sub-txt">1/4</span>
+                        </div>
+                        <div class="bar-segment quarter-neutral" style="width: 25%;">
+                            80 <span class="sub-txt">1/4</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Barre Etape 2 : 3/4 Occupées -->
+                <div id="bar-view-2" class="bar-view" style="display: none;">
+                    <div class="bar-label">
+                        <span>Prendre 3 parts sur 4 (3 × 80) :</span>
+                        <span style="color: var(--occupied-color);"><strong>240 places occupées</strong></span>
+                    </div>
+                    <div class="fraction-bar">
+                        <div class="bar-segment occupied" style="width: 25%;">
+                            80 <span class="sub-txt">1er quart</span>
+                        </div>
+                        <div class="bar-segment occupied" style="width: 25%;">
+                            80 <span class="sub-txt">2e quart</span>
+                        </div>
+                        <div class="bar-segment occupied" style="width: 25%;">
+                            80 <span class="sub-txt">3e quart</span>
+                        </div>
+                        <div class="bar-segment empty" style="width: 25%;">
+                            ? <span class="sub-txt">Reste</span>
+                        </div>
+                    </div>
+                    <div style="font-size: 0.95rem; font-weight: 800; color: var(--occupied-color); text-align: left; margin-top: -10px; margin-bottom: 12px;">
+                        ▲ 3 parts de 80 = 240 places occupées (3/4)
+                    </div>
+                </div>
+
+                <!-- Barre Etape 3 & 4 : Bilan Complet -->
+                <div id="bar-view-3" class="bar-view" style="display: none;">
+                    <div class="bar-label">
+                        <span>Bilan : 3/4 Occupées (240) + 1/4 Libres (80)</span>
+                        <span><strong>Total : 320 places</strong></span>
+                    </div>
+                    <div class="fraction-bar">
+                        <div class="bar-segment occupied" style="width: 75%;">
+                            240 places occupées
+                            <span class="sub-txt">3/4 (3 × 80)</span>
+                        </div>
+                        <div class="bar-segment free" style="width: 25%;">
+                            80 libres
+                            <span class="sub-txt">1/4</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- EXPLANATION CARD (Dynamique) -->
+            <div id="explanation-container">
+                <!-- Rempli par JavaScript -->
+            </div>
+        </div>
+    </div>
+
+    <!-- TEACHER PEDAGOGICAL GUIDE -->
+    <div class="teacher-section">
+        <div class="teacher-header">
+            <span>🧑‍🏫 Guide Didactique Enseignant (Cycle 3 / CM2)</span>
+        </div>
+        <div class="teacher-grid">
+            <div class="teacher-card">
+                <h4>🎯 Objectifs d'apprentissage</h4>
+                <p>• Comprendre le <strong>double rôle d'une fraction opérateur</strong> (partager en 4 parts puis multiplier par 3).<br>
+                • Utiliser le <strong>modèle en barres</strong> pour rendre visible la division avant le produit.<br>
+                • Calculer le complément à l'unité : $rac{3}{4} + rac{1}{4} = rac{4}{4} = 1$.</p>
+            </div>
+            <div class="teacher-card">
+                <h4>🧠 Les 2 méthodes de résolution</h4>
+                <p><strong>1. Méthode standard (Partage puis multiplication) :</strong><br>
+                $320 \div 4 = 80$, puis $3 	imes 80 = 240$.<br><br>
+                <strong>2. Méthode experte (Calcul mental du demi du demi) :</strong><br>
+                La moitié de 320 est 160. La moitié de 160 est 80. Donc 3 quarts = $160 + 80 = 240$.</p>
+            </div>
+            <div class="teacher-card">
+                <h4>⚠️ Pièges & Obstacles fréquents</h4>
+                <p>• <em>Confusion opérateur :</em> Des élèves tentent de multiplier 320 par 3 avant de diviser, ce qui alourdit inutilement le calcul mental ($960 \div 4$).<br>
+                • <em>Oubli des places libres :</em> Beaucoup répondent 240 et oublient la 2e question sur les places libres.</p>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    // Build the 320 seats (16 rows x 20 cols)
+    const gridEl = document.getElementById('cinema-grid');
+    // We insert 16 rows of 20 seats with dividers every 4 rows (4 quarters)
+    let seatNumber = 1;
+    for (let r = 1; r <= 16; r++) {
+        for (let c = 1; c <= 20; c++) {
+            const seat = document.createElement('div');
+            seat.className = 'seat';
+            seat.id = `seat-${seatNumber}`;
+            
+            // Determine quarter (1 to 4)
+            let quarter = Math.ceil(r / 4);
+            seat.dataset.quarter = quarter;
+            seat.dataset.row = r;
+            seat.dataset.col = c;
+            seat.dataset.seatNumber = seatNumber;
+            seat.title = `Rangée ${r}, Siège ${c} (Fauteuil n°${seatNumber}) - Zone ${quarter}`;
+            
+            gridEl.appendChild(seat);
+            seatNumber++;
+        }
+    }
+
+    let currentStep = 0;
+    let autoPlayInterval = null;
+
+    const explanations = [
+        {
+            title: "Étape 0 : Découverte et compréhension de l'énoncé",
+            badgeClass: "step-0",
+            content: `
+                <p>La salle de cinéma contient <strong>320 places</strong> au total. Elle est remplie aux <strong>3/4</strong> (trois quarts).</p>
+                <div class="question-classe">
+                    🗣️ <strong>Question à poser aux élèves :</strong> « Y a-t-il plus ou moins de la moitié de la salle remplie ? Pourquoi ? »
+                </div>
+                <div class="rule-cm2">
+                    💡 <strong>Repère CM2 :</strong> La moitié correspond à 2/4. Comme la salle est remplie aux 3/4, elle est <strong>plus qu'à moitié pleine</strong> !
+                </div>
+                <p>👉 Cliquez sur <strong>'Étape suivante'</strong> pour partager la salle en 4 parts égales.</p>
+            `
+        },
+        {
+            title: "Étape 1 : Partager en 4 parts égales (Trouver 1/4)",
+            badgeClass: "step-1",
+            content: `
+                <div class="rule-cm2">
+                    💡 <strong>Règle CM2 :</strong> Le dénominateur <strong>4</strong> indique qu'on partage la salle en <strong>4 zones égales</strong>.
+                </div>
+                <p>Pour connaître la valeur d'un quart (1/4) des places :</p>
+                <div class="math-box">
+                    320 ÷ 4 = 80 places
+                </div>
+                <p>Chaque quart (chaque zone de 4 rangées) contient exactement <strong>80 places</strong>.</p>
+                <div class="question-classe">
+                    👀 <strong>Regardez le plan :</strong> Les 16 rangées sont partagées en 4 zones de 4 rangées. Chaque zone compte 4 rangées × 20 fauteuils = <strong>80 places</strong> !
+                </div>
+            `
+        },
+        {
+            title: "Étape 2 : Calculer les places occupées (Prendre 3/4)",
+            badgeClass: "step-2",
+            content: `
+                <div class="rule-cm2">
+                    💡 <strong>Règle CM2 :</strong> Le numérateur <strong>3</strong> indique qu'on prend <strong>3 parts</strong> parmi les 4.
+                </div>
+                <p>Comme 1 part vaut 80 places, 3 parts valent :</p>
+                <div class="math-box highlight-red">
+                    3 × 80 = 240 places occupées
+                </div>
+                <p>Il y a donc <strong>240 spectateurs</strong> assis dans la salle.</p>
+                <div class="question-classe">
+                    👀 <strong>Regardez le plan :</strong> Les zones 1, 2 et 3 s'allument en rouge. Les 3 premiers blocs de 80 places sont occupés (80 + 80 + 80 = 240).
+                </div>
+            `
+        },
+        {
+            title: "Étape 3 : Calculer les places libres (Le quart restant)",
+            badgeClass: "step-3",
+            content: `
+                <div class="rule-cm2">
+                    💡 <strong>Règle CM2 :</strong> Les places libres correspondent au reste des places non occupées.
+                </div>
+                <p><strong>Méthode A (par soustraction du tout) :</strong></p>
+                <div class="math-box highlight-green">
+                    320 (total) - 240 (occupées) = 80 places libres
+                </div>
+                <p><strong>Méthode B (par la fraction restante) :</strong></p>
+                <p>Si 3/4 sont occupés, il reste <strong>1/4</strong> de places libres. Or 1/4 de 320 = <strong>80 places</strong>.</p>
+                <div class="question-classe">
+                    ✅ <strong>Vérification finale :</strong> 240 (occupées) + 80 (libres) = <strong>320 places</strong>. Le compte est parfait !
+                </div>
+            `
+        },
+        {
+            title: "Étape 4 (Astuce Calcul Mental CM2) : La technique du demi du demi",
+            badgeClass: "step-4",
+            content: `
+                <div class="rule-cm2">
+                    ⚡ <strong>Astuce de calcul mental :</strong> Pour trouver le quart d'un nombre, on prend <strong>la moitié de sa moitié</strong> !
+                </div>
+                <p><strong>1️⃣ La moitié de 320 :</strong></p>
+                <div class="math-box">320 ÷ 2 = 160 places (c'est 2/4)</div>
+                <p><strong>2️⃣ La moitié de 160 (le quart) :</strong></p>
+                <div class="math-box">160 ÷ 2 = 80 places (c'est 1/4 = places libres !)</div>
+                <p><strong>3️⃣ Pour avoir les 3 quarts (places occupées) :</strong></p>
+                <div class="math-box highlight-red">160 (la moitié) + 80 (un quart) = 240 places occupées !</div>
+                <div class="question-classe">
+                    🎉 <strong>Lien CM2 ➔ 6ème :</strong> 3/4 correspond aussi à <strong>75%</strong> de la salle, et 1/4 correspond à <strong>25%</strong>.
+                </div>
+            `
+        }
+    ];
+
+    function setStep(step) {
+        currentStep = step;
+
+        // Update pills
+        for (let i = 0; i <= 4; i++) {
+            const p = document.getElementById(`pill-${i}`);
+            p.className = 'step-pill' + (i === step ? ' active' : (i < step ? ' completed' : ''));
+        }
+
+        // Nav buttons
+        document.getElementById('btn-prev').disabled = (step === 0);
+        document.getElementById('btn-next').disabled = (step === 4);
+
+        // Update Seats in the cinema hall
+        const seats = document.querySelectorAll('.seat');
+        seats.forEach(s => {
+            const q = parseInt(s.dataset.quarter);
+            s.className = `seat quarter-${q}`;
+            
+            if (step === 0) {
+                // Neutral empty room
+            } else if (step === 1) {
+                // Highlights the 4 quarters subtly
+            } else if (step === 2) {
+                // Quarters 1, 2, 3 are occupied
+                if (q <= 3) s.classList.add('occupied');
+            } else if (step >= 3) {
+                // Quarters 1, 2, 3 occupied, quarter 4 free
+                if (q <= 3) s.classList.add('occupied');
+                else s.classList.add('free');
+            }
+        });
+
+        // Update 4 quarter summary boxes
+        for (let q = 1; q <= 4; q++) {
+            const box = document.getElementById(`qbox-${q}`);
+            box.className = 'quarter-box';
+            if (step === 1) {
+                box.style.borderColor = '#60A5FA';
+            } else if (step === 2) {
+                if (q <= 3) box.classList.add('active-occupied');
+                else box.style.borderColor = 'rgba(255,255,255,0.15)';
+            } else if (step >= 3) {
+                if (q <= 3) box.classList.add('active-occupied');
+                else box.classList.add('active-free');
+            } else {
+                box.style.borderColor = 'rgba(255,255,255,0.15)';
+            }
+        }
+
+        // Update Legends
+        const legOcc = document.getElementById('leg-occupied');
+        const legFree = document.getElementById('leg-free');
+        const valOcc = document.getElementById('leg-val-occ');
+        const valFree = document.getElementById('leg-val-free');
+
+        if (step >= 2) {
+            legOcc.style.opacity = '1';
+            valOcc.textContent = '240 places';
+        } else {
+            legOcc.style.opacity = '0.35';
+            valOcc.textContent = '-';
+        }
+
+        if (step >= 3) {
+            legFree.style.opacity = '1';
+            valFree.textContent = '80 places';
+        } else {
+            legFree.style.opacity = '0.35';
+            valFree.textContent = '-';
+        }
+
+        // Update Bar Models
+        document.getElementById('bar-view-0').style.display = (step === 0) ? 'block' : 'none';
+        document.getElementById('bar-view-1').style.display = (step === 1) ? 'block' : 'none';
+        document.getElementById('bar-view-2').style.display = (step === 2) ? 'block' : 'none';
+        document.getElementById('bar-view-3').style.display = (step >= 3) ? 'block' : 'none';
+
+        // Update Status Badge
+        const statusBadge = document.getElementById('room-status-badge');
+        if (step === 0) statusBadge.textContent = '320 places au total';
+        else if (step === 1) statusBadge.textContent = '4 zones de 80 places';
+        else if (step === 2) statusBadge.textContent = '240 occupées / 80 restantes';
+        else statusBadge.textContent = '240 occupées + 80 libres = 320';
+
+        // Update Explanation Card
+        const expl = explanations[step];
+        document.getElementById('explanation-container').innerHTML = `
+            <div class="card-explanation ${expl.badgeClass}">
+                <h3>${expl.title}</h3>
+                ${expl.content}
+            </div>
+        `;
+    }
+
+    function nextStep() {
+        if (currentStep < 4) setStep(currentStep + 1);
+    }
+
+    function prevStep() {
+        if (currentStep > 0) setStep(currentStep - 1);
+    }
+
+    function toggleAutoPlay() {
+        const btn = document.getElementById('btn-autoplay');
+        if (autoPlayInterval) {
+            clearInterval(autoPlayInterval);
+            autoPlayInterval = null;
+            btn.textContent = '▶️ Lecture automatique';
+        } else {
+            btn.textContent = '⏸️ Pause';
+            autoPlayInterval = setInterval(() => {
+                if (currentStep < 4) {
+                    nextStep();
+                } else {
+                    setStep(0);
+                }
+            }, 3500);
+        }
+    }
+
+    // Init
+    setStep(0);
+</script>
+
+</body>
+</html>

@@ -1,0 +1,781 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Le Bouquet de Paul - Fractions CM2 (GeoGebra & Visualisation Interactive)</title>
+    <style>
+        :root {
+            --rose-color: #E84393;
+            --rose-bg: #FDE8F1;
+            --rose-border: #D63031;
+            --mimo-color: #E67E22;
+            --mimo-bg: #FEF9E7;
+            --mimo-border: #F39C12;
+            --tuli-color: #8E44AD;
+            --tuli-bg: #F4ECF7;
+            --tuli-border: #9B59B6;
+            --neutral-bg: #F8F9FA;
+            --text-dark: #2C3E50;
+            --primary: #2980B9;
+            --success: #27AE60;
+        }
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+        }
+        body {
+            background: #EDF2F7;
+            color: var(--text-dark);
+            padding: 16px;
+            min-height: 100vh;
+        }
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            background: #FFFFFF;
+            border-radius: 16px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.08);
+            overflow: hidden;
+        }
+        header {
+            background: linear-gradient(135deg, #1E3799, #0C2461);
+            color: white;
+            padding: 24px 32px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 16px;
+        }
+        header h1 {
+            font-size: 1.8rem;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+        .badge-cycle {
+            background: #F6B93B;
+            color: #2C3E50;
+            font-size: 0.85rem;
+            font-weight: 800;
+            padding: 4px 12px;
+            border-radius: 20px;
+            text-transform: uppercase;
+        }
+        .header-buttons {
+            display: flex;
+            gap: 10px;
+        }
+        .btn-header {
+            background: rgba(255,255,255,0.15);
+            color: white;
+            border: 1px solid rgba(255,255,255,0.3);
+            padding: 8px 16px;
+            border-radius: 8px;
+            font-weight: 600;
+            cursor: pointer;
+            text-decoration: none;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            transition: all 0.2s;
+        }
+        .btn-header:hover {
+            background: rgba(255,255,255,0.3);
+            transform: translateY(-1px);
+        }
+        .enonce-banner {
+            background: #EBF3FA;
+            border-left: 6px solid #2980B9;
+            padding: 16px 24px;
+            margin: 20px 32px 10px;
+            border-radius: 8px;
+            font-size: 1.15rem;
+            line-height: 1.5;
+        }
+        .enonce-banner strong {
+            color: #0C2461;
+        }
+
+        /* Toolbar controls */
+        .controls-toolbar {
+            background: #FFFFFF;
+            padding: 16px 32px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 16px;
+            border-bottom: 2px solid #E2E8F0;
+        }
+        .step-indicators {
+            display: flex;
+            gap: 8px;
+        }
+        .step-pill {
+            padding: 8px 16px;
+            border-radius: 20px;
+            font-weight: 700;
+            font-size: 0.95rem;
+            cursor: pointer;
+            border: 2px solid #CBD5E0;
+            background: #F7FAFC;
+            color: #718096;
+            transition: all 0.2s;
+        }
+        .step-pill.active {
+            background: #2980B9;
+            color: white;
+            border-color: #2980B9;
+            transform: scale(1.05);
+        }
+        .step-pill.completed {
+            background: #E2E8F0;
+            color: #2D3748;
+        }
+        .nav-buttons {
+            display: flex;
+            gap: 12px;
+        }
+        .btn-action {
+            padding: 10px 22px;
+            border-radius: 8px;
+            font-size: 1rem;
+            font-weight: 700;
+            border: none;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            transition: all 0.2s;
+        }
+        .btn-prev {
+            background: #E2E8F0;
+            color: #4A5568;
+        }
+        .btn-prev:hover { background: #CBD5E0; }
+        .btn-next {
+            background: #27AE60;
+            color: white;
+            box-shadow: 0 4px 12px rgba(39, 174, 96, 0.3);
+        }
+        .btn-next:hover { background: #219653; transform: translateY(-1px); }
+        .btn-reset {
+            background: #EDF2F7;
+            color: #718096;
+        }
+        .btn-reset:hover { background: #E2E8F0; }
+
+        /* Main Workspace */
+        .workspace {
+            display: grid;
+            grid-template-columns: 500px 1fr;
+            gap: 24px;
+            padding: 24px 32px;
+        }
+        @media (max-width: 1024px) {
+            .workspace {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        /* Left side: Grid of 48 flowers */
+        .panel {
+            background: #FFFFFF;
+            border: 1px solid #E2E8F0;
+            border-radius: 12px;
+            padding: 20px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.03);
+        }
+        .panel-title {
+            font-size: 1.2rem;
+            font-weight: 800;
+            color: #1A365D;
+            margin-bottom: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+        .panel-sub {
+            font-size: 0.9rem;
+            color: #718096;
+            margin-bottom: 16px;
+        }
+        .grid-48 {
+            display: grid;
+            grid-template-columns: repeat(8, 1fr);
+            gap: 6px;
+            background: #EDF2F7;
+            padding: 12px;
+            border-radius: 10px;
+            margin-bottom: 16px;
+        }
+        .flower-cell {
+            aspect-ratio: 1;
+            background: #FFFFFF;
+            border: 2px solid #CBD5E0;
+            border-radius: 8px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.1rem;
+            position: relative;
+            cursor: pointer;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        .flower-cell .num {
+            font-size: 0.65rem;
+            color: #A0AEC0;
+            font-weight: 700;
+        }
+        .flower-cell.rose {
+            background: var(--rose-bg);
+            border-color: var(--rose-border);
+            color: var(--rose-color);
+            transform: scale(0.98);
+        }
+        .flower-cell.rose .num { color: var(--rose-color); }
+        .flower-cell.mimo {
+            background: var(--mimo-bg);
+            border-color: var(--mimo-border);
+            color: var(--mimo-color);
+            transform: scale(0.98);
+        }
+        .flower-cell.mimo .num { color: var(--mimo-color); }
+        .flower-cell.tuli {
+            background: var(--tuli-bg);
+            border-color: var(--tuli-border);
+            color: var(--tuli-color);
+            transform: scale(0.98);
+        }
+        .flower-cell.tuli .num { color: var(--tuli-color); }
+
+        .legend-grid {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            font-size: 0.95rem;
+        }
+        .legend-item {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 8px 12px;
+            border-radius: 6px;
+            background: #F7FAFC;
+        }
+        .legend-color {
+            width: 18px;
+            height: 18px;
+            border-radius: 4px;
+        }
+
+        /* Right side: Singapore Bar Models & Pedagogy */
+        .right-column {
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
+        .bars-container {
+            background: #F8FAFC;
+            border: 1px solid #E2E8F0;
+            border-radius: 12px;
+            padding: 16px 20px;
+        }
+        .bar-label {
+            font-weight: 700;
+            font-size: 0.95rem;
+            color: #4A5568;
+            margin-bottom: 6px;
+        }
+        .fraction-bar {
+            height: 48px;
+            display: flex;
+            border-radius: 8px;
+            overflow: hidden;
+            box-shadow: inset 0 2px 4px rgba(0,0,0,0.06);
+            border: 2px solid #CBD5E0;
+            margin-bottom: 16px;
+            background: #E2E8F0;
+        }
+        .bar-segment {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 800;
+            font-size: 0.95rem;
+            color: white;
+            transition: all 0.4s ease;
+            position: relative;
+        }
+        .bar-segment.neutral {
+            background: #94A3B8;
+            color: white;
+        }
+        .bar-segment.rose { background: var(--rose-color); }
+        .bar-segment.mimo { background: var(--mimo-color); }
+        .bar-segment.tuli { background: var(--tuli-color); }
+        .bar-segment.empty { background: #E2E8F0; color: #A0AEC0; }
+
+        /* Pedagogical Step Card */
+        .card-explanation {
+            background: #FFFFFF;
+            border-radius: 12px;
+            border-left: 8px solid #2980B9;
+            padding: 24px;
+            box-shadow: 0 4px 16px rgba(0,0,0,0.04);
+            min-height: 240px;
+        }
+        .card-explanation.step-0 { border-color: #2980B9; }
+        .card-explanation.step-1 { border-color: var(--rose-color); }
+        .card-explanation.step-2 { border-color: var(--mimo-color); }
+        .card-explanation.step-3 { border-color: var(--tuli-color); }
+        .card-explanation.step-4 { border-color: #27AE60; }
+
+        .card-explanation h3 {
+            font-size: 1.35rem;
+            margin-bottom: 12px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        .card-explanation p {
+            font-size: 1.1rem;
+            line-height: 1.6;
+            margin-bottom: 12px;
+            color: #334E68;
+        }
+        .math-box {
+            background: #F0F4F8;
+            border-radius: 8px;
+            padding: 12px 18px;
+            font-size: 1.25rem;
+            font-weight: 700;
+            color: #102A43;
+            display: inline-block;
+            margin: 8px 0;
+            border: 1px solid #D9E2EC;
+        }
+        .rule-cm2 {
+            background: #FEFCBF;
+            border-left: 4px solid #D69E2E;
+            padding: 10px 14px;
+            border-radius: 4px;
+            font-size: 1.05rem;
+            color: #744210;
+            margin: 10px 0;
+        }
+        .question-classe {
+            background: #EBF8FF;
+            border-left: 4px solid #3182CE;
+            padding: 10px 14px;
+            border-radius: 4px;
+            font-size: 1.05rem;
+            color: #2B6CB0;
+            margin: 12px 0;
+            font-style: italic;
+        }
+
+        /* Teacher Accordion Section */
+        .teacher-section {
+            background: #F8FAFC;
+            border-top: 2px solid #E2E8F0;
+            padding: 24px 32px;
+        }
+        .teacher-title {
+            font-size: 1.2rem;
+            font-weight: 800;
+            color: #2D3748;
+            margin-bottom: 12px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        .teacher-content {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 20px;
+            font-size: 0.95rem;
+            line-height: 1.5;
+            color: #4A5568;
+        }
+        .teacher-card {
+            background: white;
+            padding: 16px;
+            border-radius: 8px;
+            border: 1px solid #E2E8F0;
+        }
+        .teacher-card h4 {
+            color: #1A365D;
+            margin-bottom: 8px;
+            font-size: 1rem;
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <header>
+        <div>
+            <h1>🌸 Résolution Graphique : Bouquet de Fleurs <span class="badge-cycle">Maths CM2 - Fractions</span></h1>
+        </div>
+        <div class="header-buttons">
+            <button class="btn-header" onclick="downloadGGB()">
+                📥 Télécharger le fichier .ggb
+            </button>
+            <a href="https://www.geogebra.org/classic" target="_blank" class="btn-header">
+                🌐 Ouvrir GeoGebra Web
+            </a>
+        </div>
+    </header>
+
+    <div class="enonce-banner">
+        <strong>Énoncé du problème :</strong> « Paul achète un bouquet de <strong>48 fleurs</strong>. Le <strong>tiers</strong> d'entre elles sont des <strong>roses</strong>, les <strong>3/8</strong> sont des <strong>mimosas</strong> et le reste sont des <strong>tulipes</strong>. »
+    </div>
+
+    <!-- Controls -->
+    <div class="controls-toolbar">
+        <div class="step-indicators">
+            <div class="step-pill active" id="pill-0" onclick="setStep(0)">0. Énoncé</div>
+            <div class="step-pill" id="pill-1" onclick="setStep(1)">1. Roses (1/3)</div>
+            <div class="step-pill" id="pill-2" onclick="setStep(2)">2. Mimosas (3/8)</div>
+            <div class="step-pill" id="pill-3" onclick="setStep(3)">3. Tulipes (Reste)</div>
+            <div class="step-pill" id="pill-4" onclick="setStep(4)">4. Défi Fractions</div>
+        </div>
+
+        <div class="nav-buttons">
+            <button class="btn-action btn-prev" id="btn-prev" onclick="prevStep()">◀ Précédent</button>
+            <button class="btn-action btn-next" id="btn-next" onclick="nextStep()">Étape suivante ▶</button>
+            <button class="btn-action btn-reset" onclick="setStep(0)">🔄 Recommencer</button>
+        </div>
+    </div>
+
+    <!-- Main Workspace -->
+    <div class="workspace">
+        <!-- Left: 48 Grid -->
+        <div class="panel">
+            <div class="panel-title">
+                <span>1. La Boîte de 48 Fleurs</span>
+                <span id="grid-status-badge" style="font-size: 0.85rem; font-weight: 600; color: #718096;">48 fleurs au total</span>
+            </div>
+            <div class="panel-sub">Chaque case représente 1 fleur (6 rangées de 8 cases = 48)</div>
+
+            <div class="grid-48" id="grid">
+                <!-- 48 cells generated via JavaScript -->
+            </div>
+
+            <div class="legend-grid">
+                <div class="legend-item" id="leg-rose" style="opacity: 0.3;">
+                    <div class="legend-color" style="background: var(--rose-color);"></div>
+                    <div><strong>Roses :</strong> 16 fleurs (le tiers = 1/3)</div>
+                </div>
+                <div class="legend-item" id="leg-mimo" style="opacity: 0.3;">
+                    <div class="legend-color" style="background: var(--mimo-color);"></div>
+                    <div><strong>Mimosas :</strong> 18 fleurs (les 3/8)</div>
+                </div>
+                <div class="legend-item" id="leg-tuli" style="opacity: 0.3;">
+                    <div class="legend-color" style="background: var(--tuli-color);"></div>
+                    <div><strong>Tulipes :</strong> 14 fleurs (le reste = 7/24)</div>
+                </div>
+                <div class="legend-item" id="leg-total" style="background: #EBF8FF; font-weight: 700;">
+                    <div class="legend-color" style="background: #2B6CB0;"></div>
+                    <div><strong>Bouquet complet :</strong> 16 + 18 + 14 = 48 fleurs</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Right: Singapore Bar Model & Explanations -->
+        <div class="right-column">
+            <!-- Bar models -->
+            <div class="bars-container">
+                <div class="panel-title" style="margin-bottom: 12px;">
+                    <span>2. Le Modèle en Barres (Bandes Fractionnaires)</span>
+                </div>
+
+                <div id="bar-view-0" class="bar-view">
+                    <div class="bar-label">Bouquet complet (48 fleurs) :</div>
+                    <div class="fraction-bar">
+                        <div class="bar-segment neutral" style="width: 100%;">48 fleurs (le tout)</div>
+                    </div>
+                </div>
+
+                <div id="bar-view-1" class="bar-view" style="display: none;">
+                    <div class="bar-label">Partage en 3 parts égales (tiers) :</div>
+                    <div class="fraction-bar">
+                        <div class="bar-segment rose" style="width: 33.33%;">1/3 = 16 roses</div>
+                        <div class="bar-segment empty" style="width: 33.33%;">1/3 (16 fleurs)</div>
+                        <div class="bar-segment empty" style="width: 33.33%;">1/3 (16 fleurs)</div>
+                    </div>
+                </div>
+
+                <div id="bar-view-2" class="bar-view" style="display: none;">
+                    <div class="bar-label">Partage en 8 parts égales (huitièmes) :</div>
+                    <div class="fraction-bar">
+                        <div class="bar-segment mimo" style="width: 12.5%;">6</div>
+                        <div class="bar-segment mimo" style="width: 12.5%;">6</div>
+                        <div class="bar-segment mimo" style="width: 12.5%;">6</div>
+                        <div class="bar-segment empty" style="width: 12.5%;">6</div>
+                        <div class="bar-segment empty" style="width: 12.5%;">6</div>
+                        <div class="bar-segment empty" style="width: 12.5%;">6</div>
+                        <div class="bar-segment empty" style="width: 12.5%;">6</div>
+                        <div class="bar-segment empty" style="width: 12.5%;">6</div>
+                    </div>
+                    <div style="font-size: 0.9rem; font-weight: 700; color: var(--mimo-color); text-align: left; margin-top: -8px; margin-bottom: 12px;">
+                        ▲ 3 parts de 6 = 18 mimosas (3/8)
+                    </div>
+                </div>
+
+                <div id="bar-view-3" class="bar-view" style="display: none;">
+                    <div class="bar-label">Assemblage final du bouquet (48 fleurs) :</div>
+                    <div class="fraction-bar">
+                        <div class="bar-segment rose" style="width: 33.33%;">16 Roses (1/3)</div>
+                        <div class="bar-segment mimo" style="width: 37.5%;">18 Mimosas (3/8)</div>
+                        <div class="bar-segment tuli" style="width: 29.17%;">14 Tulipes (7/24)</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Explanation Card -->
+            <div id="explanation-container">
+                <!-- Dynamically populated -->
+            </div>
+        </div>
+    </div>
+
+    <!-- Pedagogical teacher guide section -->
+    <div class="teacher-section">
+        <div class="teacher-title">
+            <span>🧑‍🏫 Guide Pédagogique Enseignant (Scénario de classe CM2)</span>
+        </div>
+        <div class="teacher-content">
+            <div class="teacher-card">
+                <h4>🎯 Compétences du Cycle 3</h4>
+                <p>• Prendre une fraction d'une quantité (sens partage et opérateur).<br>
+                • Résoudre des problèmes additifs et multiplicatifs à étapes.<br>
+                • Faire le lien entre modèle discret (collection d'objets) et modèle continu (bande fractionnaire).</p>
+            </div>
+            <div class="teacher-card">
+                <h4>🚧 Obstacles didactiques fréquents</h4>
+                <p>• Confondre "diviser par 3" et "diviser par 8" sur un même tout.<br>
+                • Oublier de multiplier par 3 après avoir partagé en 8 pour les 3/8.<br>
+                • Vouloir soustraire directement les fractions sans dénominateur commun.</p>
+            </div>
+            <div class="teacher-card">
+                <h4>💡 Pourquoi la grille 6 × 8 ?</h4>
+                <p>• 48 = 6 × 8. La grille permet de voir simultanément :<br>
+                - Les <strong>tiers</strong> horizontalement (2 lignes pleines sur 6 = 1/3 = 16 cases).<br>
+                - Les <strong>huitièmes</strong> verticalement (1 colonne sur 8 = 6 cases).<br>
+                L'évidence visuelle conforte le calcul abstrait !</p>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    // Embedded GGB binary in base64
+    const ggbBase64 = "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";
+
+    function downloadGGB() {
+        const byteCharacters = atob(ggbBase64);
+        const byteNumbers = new Array(byteCharacters.length);
+        for (let i = 0; i < byteCharacters.length; i++) {
+            byteNumbers[i] = byteCharacters.charCodeAt(i);
+        }
+        const byteArray = new Uint8Array(byteNumbers);
+        const blob = new Blob([byteArray], {type: "application/vnd.geogebra.file"});
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement("a");
+        a.href = url;
+        a.download = "probleme_fleurs_fractions_cm2.ggb";
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        URL.revokeObjectURL(url);
+    }
+
+    // State
+    let currentStep = 0;
+
+    // Build the 48 cells
+    const gridEl = document.getElementById('grid');
+    for (let i = 1; i <= 48; i++) {
+        const cell = document.createElement('div');
+        cell.className = 'flower-cell';
+        cell.id = `cell-${i}`;
+        cell.innerHTML = `<span class="icon">🌸</span><span class="num">${i}</span>`;
+        cell.title = `Fleur n°${i}`;
+        gridEl.appendChild(cell);
+    }
+
+    const explanations = [
+        {
+            title: "Étape 0 : Découverte et compréhension du problème",
+            badgeClass: "step-0",
+            content: `
+                <p>Paul a acheté un grand bouquet de <strong>48 fleurs</strong>. Il veut connaître le nombre précis de chaque variété de fleurs.</p>
+                <div class="question-classe">
+                    🗣️ <strong>Question à poser aux élèves :</strong> « Par quelle sorte de fleur peut-on commencer ? Pourquoi ne peut-on pas commencer directement par les tulipes ? »
+                </div>
+                <div class="rule-cm2">
+                    💡 <strong>Observation :</strong> Les tulipes sont « le reste ». Pour connaître le reste, il faut impérativement calculer les roses et les mimosas d'abord !
+                </div>
+                <p>👉 Clique sur <strong>'Étape suivante'</strong> pour calculer les roses.</p>
+            `
+        },
+        {
+            title: "Étape 1 : Calculer le nombre de ROSES (le tiers = 1/3)",
+            badgeClass: "step-1",
+            content: `
+                <div class="rule-cm2">
+                    💡 <strong>Règle CM2 :</strong> « Prendre le tiers », c'est partager la quantité en <strong>3 parts égales</strong>.
+                </div>
+                <div class="math-box">
+                    48 ÷ 3 = 16 roses
+                </div>
+                <p>Chaque tiers contient 16 fleurs. Paul a donc <strong>16 roses</strong>.</p>
+                <div class="question-classe">
+                    👀 <strong>Regardez la grille :</strong> Les 16 premières cases se colorent en rose. Cela correspond exactement aux <strong>2 premières rangées</strong> (2 × 8 = 16). Comme la grille compte 6 rangées au total, 2 rangées sur 6 représentent bien <strong>2/6 = 1/3</strong> de la boîte !
+                </div>
+            `
+        },
+        {
+            title: "Étape 2 : Calculer le nombre de MIMOSAS (les 3/8)",
+            badgeClass: "step-2",
+            content: `
+                <div class="rule-cm2">
+                    💡 <strong>Règle CM2 :</strong> Prendre les 3/8 d'une quantité, c'est la partager en <strong>8 parts égales</strong> et en prendre <strong>3</strong>.
+                </div>
+                <p><strong>1️⃣ Valeur d'une part (un huitième = 1/8) :</strong></p>
+                <div class="math-box">48 ÷ 8 = 6 fleurs par huitième</div>
+                <p><strong>2️⃣ Valeur de trois parts (trois huitièmes = 3/8) :</strong></p>
+                <div class="math-box">3 × 6 = 18 mimosas</div>
+                <p>Paul a donc <strong>18 mimosas</strong> dans son bouquet.</p>
+                <div class="question-classe">
+                    👀 <strong>Regardez la grille :</strong> 18 cases jaunes s'allument à côté des roses !
+                </div>
+            `
+        },
+        {
+            title: "Étape 3 : Calculer le nombre de TULIPES (le reste)",
+            badgeClass: "step-3",
+            content: `
+                <div class="rule-cm2">
+                    💡 <strong>Règle CM2 :</strong> « Le reste sont des tulipes » signifie qu'on retire du bouquet total les fleurs déjà trouvées.
+                </div>
+                <p><strong>1️⃣ Total des roses et des mimosas :</strong></p>
+                <div class="math-box">16 (roses) + 18 (mimosas) = 34 fleurs</div>
+                <p><strong>2️⃣ Calcul du reste pour les tulipes :</strong></p>
+                <div class="math-box">48 - 34 = 14 tulipes</div>
+                <p>Paul a donc <strong>14 tulipes</strong>.</p>
+                <div class="question-classe">
+                    ✅ <strong>Vérification finale :</strong> 16 + 18 + 14 = <strong>48 fleurs</strong>. Toutes les cases sont pleines, le bouquet est complet !
+                </div>
+            `
+        },
+        {
+            title: "Étape 4 (Défi CM2) : Quelle fraction représentent les tulipes ?",
+            badgeClass: "step-4",
+            content: `
+                <div class="rule-cm2">
+                    💡 <strong>Défi :</strong> Trouver la fraction du bouquet correspondant aux tulipes.
+                </div>
+                <p>Pour additionner et comparer des tiers (1/3) et des huitièmes (3/8), on cherche un <strong>dénominateur commun</strong> : <strong>24</strong> (car 3 × 8 = 24).</p>
+                <div class="math-box">
+                    • Roses : 1/3 = 8/24<br>
+                    • Mimosas : 3/8 = 9/24<br>
+                    • Total roses + mimosas : 8/24 + 9/24 = 17/24
+                </div>
+                <p>Le bouquet complet correspond à <strong>24/24</strong>. Les tulipes représentent donc :</p>
+                <div class="math-box" style="color: var(--tuli-color); border-color: var(--tuli-border);">
+                    24/24 - 17/24 = 7/24 du bouquet
+                </div>
+                <div class="question-classe">
+                    🎉 <strong>Vérification magique :</strong> 7/24 de 48 = (48 ÷ 24) × 7 = 2 × 7 = <strong>14 tulipes</strong> ! Le calcul en fractions donne exactement le même résultat !
+                </div>
+            `
+        }
+    ];
+
+    function setStep(step) {
+        currentStep = step;
+
+        // Update pills
+        for (let i = 0; i <= 4; i++) {
+            const p = document.getElementById(`pill-${i}`);
+            p.className = 'step-pill' + (i === step ? ' active' : (i < step ? ' completed' : ''));
+        }
+
+        // Update Nav buttons
+        document.getElementById('btn-prev').disabled = (step === 0);
+        document.getElementById('btn-next').disabled = (step === 4);
+
+        // Update Grid Cells
+        for (let i = 1; i <= 48; i++) {
+            const cell = document.getElementById(`cell-${i}`);
+            cell.className = 'flower-cell';
+            const icon = cell.querySelector('.icon');
+            
+            if (i <= 16) {
+                if (step >= 1) {
+                    cell.classList.add('rose');
+                    icon.textContent = '🌹';
+                } else {
+                    icon.textContent = '🌸';
+                }
+            } else if (i <= 34) {
+                if (step >= 2) {
+                    cell.classList.add('mimo');
+                    icon.textContent = '🌼';
+                } else {
+                    icon.textContent = '🌸';
+                }
+            } else {
+                if (step >= 3) {
+                    cell.classList.add('tuli');
+                    icon.textContent = '🌷';
+                } else {
+                    icon.textContent = '🌸';
+                }
+            }
+        }
+
+        // Update Legends
+        document.getElementById('leg-rose').style.opacity = step >= 1 ? '1' : '0.3';
+        document.getElementById('leg-mimo').style.opacity = step >= 2 ? '1' : '0.3';
+        document.getElementById('leg-tuli').style.opacity = step >= 3 ? '1' : '0.3';
+
+        // Update Bar Models
+        document.getElementById('bar-view-0').style.display = (step === 0) ? 'block' : 'none';
+        document.getElementById('bar-view-1').style.display = (step === 1) ? 'block' : 'none';
+        document.getElementById('bar-view-2').style.display = (step === 2) ? 'block' : 'none';
+        document.getElementById('bar-view-3').style.display = (step >= 3) ? 'block' : 'none';
+
+        // Update Explanations
+        const expl = explanations[step];
+        document.getElementById('explanation-container').innerHTML = `
+            <div class="card-explanation ${expl.badgeClass}">
+                <h3>${expl.title}</h3>
+                ${expl.content}
+            </div>
+        `;
+    }
+
+    function nextStep() {
+        if (currentStep < 4) setStep(currentStep + 1);
+    }
+
+    function prevStep() {
+        if (currentStep > 0) setStep(currentStep - 1);
+    }
+
+    // Init
+    setStep(0);
+</script>
+
+</body>
+</html>
